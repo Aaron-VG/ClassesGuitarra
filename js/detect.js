@@ -7,6 +7,25 @@ export const rms = (b, from = 0) => {
   return Math.sqrt(s / (b.length - from));
 };
 
+// Says when a new strum starts, given the sound every 25 ms or so. Strings that ring together swell and
+// fade by themselves, which looks like a new strum in the volume. The click of a pluck is in the treble,
+// so it watches how fast the wave changes, against the average of the last few looks.
+export class Onsets {
+  #recent = []; #floor = 0.003; #last = -Infinity;
+  hears(buf, level, now) {
+    const from = buf.length - 1024;
+    let s = 0;
+    for (let i = from; i < buf.length; i++) s += (buf[i] - buf[i - 1]) ** 2;
+    const edge = Math.sqrt(s / 1024), usual = this.#recent.length ? this.#recent.reduce((a, b) => a + b) / this.#recent.length : Infinity;
+    this.#recent.push(edge);
+    if (this.#recent.length > 5) this.#recent.shift();
+    this.#floor = level < this.#floor ? level : Math.min(0.02, this.#floor * 1.002 + 1e-7);
+    if (level < Math.max(0.004, this.#floor * 3) || edge < usual * 1.5 + 2e-5 || now - this.#last < 300) return false;
+    this.#last = now;
+    return true;
+  }
+}
+
 function fft(re, im) {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) {

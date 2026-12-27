@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHORDS, OPEN, notesOf, shift, strum } from '../js/music.js';
-import { chroma, nameChord, pitch, wrongNote } from '../js/detect.js';
+import { Onsets, chroma, nameChord, pitch, rms, wrongNote } from '../js/detect.js';
 import { LEVELS, SONGS, chordsOf, rowsOf } from '../js/songs.js';
 import { STORY, SURPRISES } from '../js/personal.js';
 import { NEED, clean, merge, pack, stage, unpack } from '../js/store.js';
@@ -144,4 +144,24 @@ test('three different songs of a stage move him on, and repeating one does not',
   assert.deepEqual([at({ [a.id]: 9 }).at, at({ [a.id]: 9 }).k], [0, 1]);
   assert.deepEqual([at({ [a.id]: 1, [b.id]: 1, [c.id]: 1 }).at, at({ [a.id]: 1, [b.id]: 1, [c.id]: 1 }).k], [1, 0]);
   assert.equal(at(Object.fromEntries(SONGS.map((s) => [s.id, 1]))).at, LEVELS.length);
+});
+
+// Strums one second apart. The two low strings are a little out of tune with each other, so the volume swells
+test('counts each strum once, although ringing strings swell on their own', () => {
+  const rand = seeded(42), n = SR * 11, x = new Float32Array(n);
+  for (let k = 0; k < 10; k++) {
+    const at = (k + 0.5) * SR;
+    const click = strum([64, 67, 72], SR, { rand });
+    for (let i = 0; i < SR * 0.97; i++) {
+      const t = i / SR, fade = Math.exp(-t * 0.8) * Math.min(1, t * 200, (0.97 - t) * 30);
+      x[at + i] += 0.1 * fade * (Math.sin(2 * Math.PI * 110 * t) + 0.8 * Math.sin(2 * Math.PI * 114 * t)) + 0.6 * (click[i] ?? 0) * Math.min(1, (0.97 - t) * 30);
+    }
+  }
+  const onsets = new Onsets(), heard = [];
+  for (let end = 8192; end < n; end += 1200) {
+    const buf = x.subarray(end - 8192, end);
+    if (onsets.hears(buf, rms(buf, 7168), (end / SR) * 1000)) heard.push(end / SR);
+  }
+  assert.equal(heard.length, 10, heard.map((h) => h.toFixed(2)).join(' '));
+  heard.forEach((h, k) => assert.ok(h - (k + 0.5) > -0.01 && h - (k + 0.5) < 0.15));
 });

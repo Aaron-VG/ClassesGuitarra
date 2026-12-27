@@ -1,5 +1,5 @@
 // Live listening: microphone (or a demo guitar) in, 'chord' / 'note' / 'pitch' / 'level' events out.
-import { chroma, nameChord, pitch, rms } from './detect.js';
+import { Onsets, chroma, nameChord, pitch, rms } from './detect.js';
 import { strum } from './music.js';
 
 const SIZE = 8192;
@@ -8,7 +8,7 @@ export class Listener extends EventTarget {
   mode = 'chord'; // 'chord': name each strum. 'note': name each plucked string. 'tuner': follow the pitch.
   micOn = false;
   #ctx; #analyser; #micGain; #stream; #buf = new Float32Array(SIZE);
-  #levels = []; #floor = 0.003; #onset = 0; #heard = true; #demoUntil = 0; #sources = new Set();
+  #onsets = new Onsets(); #onset = 0; #heard = true; #demoUntil = 0; #sources = new Set();
 
   async #audio() {
     if (!this.#ctx) {
@@ -73,16 +73,7 @@ export class Listener extends EventTarget {
     this.#analyser.getFloatTimeDomainData(buf);
     const level = rms(buf, SIZE - 1024);
     this.#emit('level', level);
-    this.#levels.push(level);
-    if (this.#levels.length > 5) this.#levels.shift();
-    if (!demo) {
-      this.#floor = level < this.#floor ? level : Math.min(0.02, this.#floor * 1.002 + 1e-7);
-      const rise = level / (Math.min(...this.#levels) + 1e-5);
-      if (level > Math.max(0.004, this.#floor * 3) && rise > 1.5 && now - this.#onset > 300) {
-        this.#onset = now;
-        this.#heard = false;
-      }
-    }
+    if (!demo && this.#onsets.hears(buf, level, now)) { this.#onset = now; this.#heard = false; }
     if (this.mode === 'tuner') {
       const p = level > 0.003 && pitch(buf.slice(SIZE - 4096), sr);
       if (p && p.clarity > 0.9) this.#emit('pitch', p);
