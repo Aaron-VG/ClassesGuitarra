@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHORDS, OPEN, notesOf, shift, strum } from '../js/music.js';
 import { chroma, nameChord, pitch, wrongNote } from '../js/detect.js';
-import { SONGS, chordsOf } from '../js/songs.js';
+import { SONGS, chordsOf, rowsOf } from '../js/songs.js';
 import { SURPRISES } from '../js/personal.js';
 
 const SR = 48000;
@@ -94,7 +94,7 @@ test('hears the right shapes when the capo is on', () => {
 });
 
 test('every translation matches its song line by line', () => {
-  for (const s of SONGS.filter((x) => x.es)) assert.equal(s.es.length, s.lines.length, s.title);
+  for (const s of SONGS.filter((x) => x.text)) for (const r of rowsOf(s)) if (r.cells) assert.ok(r.es, `${s.title}: ${r.cells.map((c) => c.text).join('')}`);
 });
 
 test('every song has its own id and every hidden joke belongs to a song', () => {

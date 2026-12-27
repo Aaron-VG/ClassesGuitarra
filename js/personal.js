@@ -28,5 +28,5 @@ export function line(kind, words = {}) {
   let i = Math.floor(Math.random() * all.length);
   if (all.length > 1 && i === last[kind]) i = (i + 1) % all.length; // nunca la misma broma dos veces seguidas
   last[kind] = i;
-  return all[i].replace(/\{(\w+)\}/g, (_, k) => words[k] ?? '');
+  return all[i].replace(/\{(\w+)\}/g, (_, k) => words[k] ?? '').replace('..', '.'); // «U.S.A.» ya trae su punto
 }

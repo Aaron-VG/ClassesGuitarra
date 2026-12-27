@@ -142,15 +142,18 @@ const songbook = {
     let n = 0;
     $('b-lyrics').innerHTML = this.rows.map((r) => (r.label ? `<h2>${r.label}</h2>` : `<p class="${r.chart ? 'chart' : ''}">${r.cells.map((c) => {
       const k = c.chord ? n++ : n, cls = k < this.pos ? 'done' : c.chord && k === this.pos ? 'now' : '';
-      return `<span class="seg ${cls}"><b>${c.chord ? cn(c.chord) : ''}</b>${r.chart ? '' : `<span>${c.text}</span>`}</span>`;
+      return `<span class="seg ${cls}">${c.chord ? `<button data-k="${k}" aria-label="${cn(c.chord)}, empezar aquí">${cn(c.chord)}</button>` : '<b></b>'}${r.chart ? '' : `<span>${c.text}</span>`}</span>`;
     }).join('')}</p>${r.es && progress.es ? `<p class="es">${r.es}</p>` : ''}`)).join('');
     $('b-video').hidden = !song.video;
     $('b-video').href = `https://www.youtube.com/watch?v=${song.video}`;
-    $('b-es').hidden = !song.es;
+    $('b-sheet').hidden = !song.sheet;
+    if (song.sheet) $('b-sheet').href = song.sheet;
+    $('b-es').hidden = !song.text;
     $('b-es').setAttribute('aria-pressed', progress.es);
     $('b-about').hidden = !song.about;
-    if (song.about) $('b-about').innerHTML = `<p>${song.about}</p><a href="https://www.google.com/search?q=${encodeURIComponent(`${song.title} ${song.by} letra traducida al español`)}" target="_blank" rel="noopener">Buscar la letra y la traducción</a>`;
-    if (r768()) $('b-lyrics').querySelector('.now')?.scrollIntoView({ block: 'center' });
+    if (song.about) $('b-about').innerHTML = `<p>${song.about}</p><a href="https://www.google.com/search?q=${encodeURIComponent(`${song.title} ${song.by} letra traducida al español`)}" target="_blank" rel="noopener">Buscar la traducción</a>`;
+    const at = $('b-lyrics').querySelector('.now'), box = at?.getBoundingClientRect();
+    if (at && (r768() || (this.pos && (box.top < 90 || box.bottom > innerHeight - 140)))) at.scrollIntoView({ block: 'center' });
     $('b-now').innerHTML = cur
       ? `${chordBox(cur.chord)}<div><strong>${cn(cur.chord)}</strong>${next ? `y luego ${cn(next.chord)}` : 'el último'}</div>`
       : `<strong style="grid-column:1/-1">¡Bravo, ${NAME}!</strong>`;
@@ -189,9 +192,15 @@ const songbook = {
     if (!this.helped) progress.songs[this.song.id] = (progress.songs[this.song.id] || 0) + 1;
     save();
   },
+  jump(k) {
+    this.pos = k; this.last = 0; this.misses = 0; this.helped = true; // only a whole song counts as played
+    this.say = `Desde aquí. Toca ${cn(this.order[k].chord)} cuando quieras.`;
+    this.draw();
+  },
   hide() { this.last = 0; }, // time spent on another page is not a slow chord change
 };
 const r768 = () => innerWidth <= 760;
+$('b-lyrics').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) songbook.jump(+b.dataset.k); };
 $('b-again').onclick = () => songbook.restart();
 $('b-capo').onclick = () => { songbook.capo = !songbook.capo; songbook.say = songbook.capo ? `Pon la cejilla en el traste ${songbook.song.capo}. Los dedos van igual y ahora suena en el tono del disco. Si tocas encima del disco, ponte auriculares.` : 'Sin cejilla. Los dedos van igual, pero suena un poco más grave que el disco.'; songbook.draw(); };
 $('b-es').onclick = () => { progress.es = !progress.es; save(); songbook.draw(); };
