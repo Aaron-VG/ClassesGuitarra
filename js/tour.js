@@ -7,13 +7,13 @@ const $ = (id) => document.getElementById(id);
 const FIRST = '#cancion-' + CHOSEN[0];
 const STEPS = [
   { to: '#canciones', on: '.trail', title: `Este eres tú, ${NAME}`, text: 'Y este es tu camino. Empiezas en el fuerte y avanzas cada vez que tocas una canción entera.' },
-  { to: '#canciones', on: '.story .btn', title: 'Elige una canción', text: 'Este botón te lleva a la que toca ahora. Más abajo están las tuyas y la biblioteca: elige la que te apetezca y pulsa encima.' },
+  { to: '#canciones', on: '#focus', title: 'Tú eliges la canción', text: 'Aquí verás la que estás aprendiendo. La escoges de la biblioteca, que va de fácil a difícil. Cuando te la sepas, la das por completada y eliges otra.' },
   { to: '#canciones', on: '#mic', live: true, title: 'Deja que te escuche', text: 'Pulsa ahora este botón. El navegador te preguntará si puede usar el micrófono: di que sí. Solo escucha, no graba nada.', heard: '¡Ya te oigo! Cuando no quieras que escuche, vuelve a pulsarlo.' },
   { to: FIRST, on: '#b-now', title: 'Coge la guitarra y toca', text: 'Aquí ves el acorde que toca y dónde va cada dedo. Tócalo una vez. Si está bien, la canción pasa sola al siguiente. Sin prisa: te espera.' },
   { to: FIRST, on: '#b-demo', title: '¿No te sale?', text: 'Con este botón oyes cómo tiene que sonar. Y si fallas tres veces, aparecerá otro para ayudarte con los dedos.' },
   { to: FIRST, on: '#b-rhythm', title: 'Llévalo con ritmo', text: 'Cada flecha es un golpe: hacia abajo o hacia arriba. Pulsa «Oír el ritmo» para aprenderlo. Con «Solo luces» te marca el compás en silencio mientras tocas.' },
   { to: '#canciones', on: 'nav', title: 'Aquí arriba está lo demás', text: '«Acordes» te dice qué dedo falla. «Cada día» es una práctica de diez minutos. En «Progreso» ves lo que ya te sabes, y se guarda solo.' },
-  { to: '#canciones', on: '#help', title: '¡Listo!', text: 'Si se te olvida algo, pulsa «Ayuda» y te lo vuelvo a contar. Ahora, a por la primera canción.', last: 'Empezar a tocar' },
+  { to: '#canciones', on: '#help', title: '¡Listo!', text: 'Si se te olvida algo, pulsa «Ayuda» y te lo vuelvo a contar. Ahora, elige tu primera canción.', last: 'Elegir canción' },
 ];
 
 export const tour = {
@@ -59,7 +59,7 @@ export const tour = {
     Object.assign(ring, { left: `${r.left - 8}px`, top: `${r.top - 8}px`, width: `${r.width + 16}px`, height: `${r.height + 16}px` });
   },
 };
-$('t-next').onclick = () => { if (tour.at < STEPS.length - 1) tour.go(tour.at + 1); else { tour.stop(); location.hash = FIRST; } };
+$('t-next').onclick = () => { if (tour.at < STEPS.length - 1) tour.go(tour.at + 1); else { tour.stop(); scrollTo(0, 0); } };
 $('t-back').onclick = () => tour.go(tour.at - 1);
 $('t-skip').onclick = () => tour.stop();
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && tour.on) tour.stop(); });

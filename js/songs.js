@@ -9,6 +9,7 @@
 //   or the record itself: RITMOS.md says which. Do not make one up.
 // `capo`: the fret that puts these shapes in the key of the record.
 import { NAME } from './personal.js';
+import { parse, timeOf } from './rhythm.js';
 
 export const SONGS = [
   {
@@ -705,5 +706,14 @@ export function rowsOf(song) {
   }
   order.forEach(add);
   return rows;
+}
+// How hard a song is, worked out from the song itself: how many chords, whether any needs a barre, and how fast the hand strums
+export const LEVELS = ['Fácil', 'Media', 'Difícil'];
+const BARRE = ['F', 'Bm', 'F♯m', 'B'];
+export function difficulty(song) {
+  const all = rowsOf(song).flatMap((r) => r.cells ?? []).flatMap((c) => c.chord ?? []), chords = chordsOf(song), { cells, ...r } = parse(song.strum);
+  const barres = chords.filter((c) => BARRE.includes(c)).length, perSecond = cells.filter((c) => c !== '.').length / timeOf(r, cells.length);
+  const score = chords.length - 2 + (barres && 0.5 + barres * 1.5 + (4 * all.filter((c) => BARRE.includes(c)).length) / all.length) + Math.max(0, perSecond - 2.5) * 0.8;
+  return { score, barres, level: score < 2 ? 0 : score < 4 ? 1 : 2 };
 }
 export const chordsOf = (song) => [...new Set(rowsOf(song).flatMap((r) => r.cells ?? []).flatMap((c) => c.chord ?? []))];

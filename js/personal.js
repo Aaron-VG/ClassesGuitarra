@@ -2,8 +2,8 @@
 // Ojo: este archivo es público, como el resto de la web.
 export const NAME = 'Paco';
 
-// Sus canciones, en este orden: salen las primeras y son las que le propone la web. Cada nombre es un `id` de songs.js.
-// Las demás están en la biblioteca, y las que empiece se añaden solas detrás de estas.
+// Las que hemos elegido para él, en este orden: salen antes que la biblioteca. Cada nombre es un `id` de songs.js.
+// Las que empiece de la biblioteca se añaden solas detrás de estas. Cuál aprende y cuándo está completada lo decide él.
 export const CHOSEN = ['stay', 'give-a-little-bit', 'the-river'];
 
 // Sale cuando se deshace el lazo

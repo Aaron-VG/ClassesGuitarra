@@ -1,9 +1,9 @@
 import { CHORDS, OPEN, chordName, noteName, notesOf, shift } from './music.js';
 import { wrongNote } from './detect.js';
 import { Listener } from './listen.js';
-import { SONGS, chordsOf, rowsOf } from './songs.js';
+import { LEVELS, SONGS, chordsOf, difficulty, rowsOf } from './songs.js';
 import { CHOSEN, MESSAGE, NAME, STORY, SURPRISES, THE_END, line } from './personal.js';
-import { KNOWN, LEARNED, NEED, dayKey, pack, progress, restore, save, stage } from './store.js';
+import { KNOWN, NEED, dayKey, pack, progress, restore, save, stage } from './store.js';
 import { trail } from './trail.js';
 import { avatar } from './avatar.js';
 import { tour } from './tour.js';
@@ -27,23 +27,24 @@ const times = (n) => (n === 1 ? 'una vez' : `${n} veces`);
 const chordCount = (song) => rowsOf(song).flatMap((r) => r.cells ?? []).filter((c) => c.chord).length;
 function songStatus(song) {
   const n = progress.songs[song.id] || 0, spot = progress.spots[song.id];
+  if (isDone(song)) return '✓ Completada';
   if (spot) return `Vas por el ${Math.max(1, Math.floor((spot[0] / chordCount(song)) * 100))} %`;
-  if (n >= LEARNED) return `Aprendida. Tocada ${times(n)}`;
-  return n ? `Tocada entera ${n} de ${LEARNED} veces` : 'Sin tocar todavía';
+  return n ? `Tocada entera ${times(n)}` : 'Sin tocar todavía';
 }
 
 const named = (text) => text.replace(/\{([^}]+)\}/g, (_, c) => cn(c));
 const story = ({ at, k } = stage()) => named(at < STORY.length ? STORY[at].steps[k] : THE_END);
-// His songs: the chosen ones first, then any he has started from the library
+// His songs, until he completes them: the chosen ones first, then any he has started from the library
 const chosen = CHOSEN.map((id) => SONGS.find((s) => s.id === id));
 const started = (s) => progress.songs[s.id] || progress.spots[s.id];
-const mine = () => [...chosen, ...SONGS.filter((s) => !chosen.includes(s) && started(s))];
-// What to play next: a chosen one (half done, then new), then whatever else is half done, then any not learned, then a new one
-function upNext(but) {
-  const not = (s) => s !== but && !s.secret, own = mine().filter(not), first = own.filter((s) => chosen.includes(s));
-  const half = (s) => progress.spots[s.id];
-  return first.find(half) ?? first.find((s) => !started(s)) ?? own.find(half) ?? own.find((s) => (progress.songs[s.id] || 0) < LEARNED) ?? SONGS.find((s) => not(s) && !started(s)) ?? own[0];
-}
+const mine = () => [...chosen, ...SONGS.filter((s) => !chosen.includes(s) && started(s))].filter((s) => !isDone(s) && s.id !== progress.focus);
+const song = (id) => SONGS.find((s) => s.id === id);
+const isDone = (s) => progress.done.includes(s.id);
+const hard = (s) => { const { level, barres } = difficulty(s); return `<span class="hard"><i aria-hidden="true">${'●'.repeat(level + 1)}<s>${'●'.repeat(2 - level)}</s></i> ${LEVELS[level]}${barres ? ', con cejilla' : ''}</span>`; };
+// He chooses which song he is learning, and he says when it is completed
+function focusOn(id) { progress.focus = id; progress.done = progress.done.filter((k) => k !== id); save(); }
+function complete(id) { progress.done = [...progress.done.filter((k) => k !== id), id]; if (progress.focus === id) progress.focus = null; save(); }
+function toLibrary() { songbook.toLibrary = true; if (location.hash === '#canciones') go(); else location.hash = 'canciones'; }
 
 /* ---------- drawings ---------- */
 
@@ -203,24 +204,32 @@ const songbook = {
     if (this.song) this.drawSong(); else this.drawList();
   },
   drawList() {
-    const { at } = stage(), next = upNext(), own = mine(), library = SONGS.filter((s) => !own.includes(s) && !s.secret);
-    const BOSS = 'Bruce Springsteen', sleeves = (songs, by = true) => `<div class="sleeves">${songs.map((s) => {
+    const { at } = stage(), now = song(progress.focus), own = mine(), done = progress.done.map(song);
+    const library = SONGS.filter((s) => !own.includes(s) && !done.includes(s) && s !== now && !s.secret).sort((a, b) => difficulty(a).score - difficulty(b).score);
+    const sleeves = (songs) => `<div class="sleeves">${songs.map((s) => {
       if (s.secret && !progress.secret) return `<div><span class="sleeve ${s.look}"><b>¿?</b></span><span>Termina una canción cualquiera y se abrirá.</span></div>`;
-      return `<a href="#cancion-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span>${by && s.sections ? `<span>${s.by}</span>` : ''}<span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${songStatus(s)}</span></a>`;
+      return `<a href="#cancion-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span>${s.sections ? `<span>${s.by}</span>` : ''}${hard(s)}<span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${songStatus(s)}</span></a>`;
     }).join('')}</div>`;
-    $('b-list').innerHTML = `<h1>¿Qué tocamos hoy, ${NAME}?</h1>${trail()}
-      <div class="story">${avatar(at, { happy: at === STORY.length })}<div><p class="say">${story()}</p><p>${at < STORY.length ? `Cada ${NEED} canciones distintas que toques enteras, pasas de parada. Valen todas, en el orden que quieras.` : 'Has recorrido el camino entero. Ahora, a darlas todas por aprendidas.'}</p></div><a class="btn main" href="#cancion-${next.id}">${progress.spots[next.id] ? 'Seguir con' : 'Tocar'} ${next.title}</a></div>
-      <div><h2 class="stop">Tus canciones</h2>${sleeves(own)}</div>
-      <div><h2 class="stop">Biblioteca</h2><p>Elige la que te apetezca. Cuando empieces una, se guardará arriba, con las tuyas.</p>${[
-        [BOSS, (s) => s.by === BOSS],
-        ['Más rock, folk y country', (s) => s.sections && s.by !== BOSS],
-        ['De toda la vida, con la letra entera', (s) => !s.sections],
-      ].map(([name, ok]) => [name, library.filter(ok)]).filter(([, songs]) => songs.length).map(([name, songs]) => `<h3>${name}</h3>${sleeves(songs, name !== BOSS)}`).join('')}</div>
-      ${own.some((s) => s.secret) ? '' : `<div><h2 class="stop">Canción secreta</h2>${sleeves(SONGS.filter((s) => s.secret))}</div>`}`;
+    $('b-list').innerHTML = `<h1>¿Qué tocamos hoy, ${NAME}?</h1>
+      <div id="focus">${now ? `<a class="sleeve ${now.look}" href="#cancion-${now.id}" aria-label="${now.title}"></a><div><h2>Tu canción de ahora</h2><p class="what">${now.title}</p><p>${hard(now)}</p><p>${songStatus(now)}</p><div class="row"><a class="btn main" href="#cancion-${now.id}">${started(now) ? 'Seguir tocando' : 'Empezar a tocar'}</a>${progress.songs[now.id] ? '<button data-do="done">Ya me la sé</button>' : ''}<button data-do="library">Elegir otra</button></div></div>`
+        : `<div><h2>${done.length ? 'Elige tu próxima canción' : 'Elige tu canción'}</h2><p>Entra en la que más te apetezca y pulsa «Quiero aprender esta». Cuando te la sepas, la das por completada y eliges otra.</p><div class="row"><button class="main" data-do="library">Ver las canciones</button></div></div>`}</div>
+      ${trail()}
+      <div class="story">${avatar(at, { happy: at === STORY.length })}<div><p class="say">${story()}</p><p>${at < STORY.length ? `Cada ${NEED} canciones distintas que toques enteras, pasas de parada. Valen todas, en el orden que quieras.` : 'Has recorrido el camino entero. Ahora, a completarlas todas.'}</p></div></div>
+      ${own.length ? `<div id="songs"><h2 class="stop">Tus canciones</h2><p>Las que hemos elegido para ti y las que tienes empezadas.</p>${sleeves(own)}</div>` : ''}
+      <div id="library"><h2 class="stop">Biblioteca</h2><p>De más fácil a más difícil. Elige la que quieras.</p>${LEVELS.map((name, i) => [name, library.filter((s) => difficulty(s).level === i)])
+        .filter(([, songs]) => songs.length).map(([name, songs]) => `<h3>${name}</h3>${sleeves(songs)}`).join('')}</div>
+      ${done.length ? `<div><h2 class="stop">Completadas</h2>${sleeves(done)}</div>` : ''}
+      ${SONGS.filter((s) => s.secret && !own.includes(s) && !done.includes(s) && s !== now).map((s) => `<div><h2 class="stop">Canción secreta</h2>${sleeves([s])}</div>`).join('')}`;
+    if (this.toLibrary) requestAnimationFrame(() => ($('songs') ?? $('library')).scrollIntoView());
+    this.toLibrary = false;
   },
   drawSong() {
     const song = this.song, cur = this.order[this.pos], next = this.order[this.pos + 1];
     $('b-title').textContent = song.title; $('b-from').textContent = song.by; $('b-tip').textContent = named(song.tip);
+    const whole = progress.songs[song.id] || 0, focused = progress.focus === song.id;
+    $('b-hard').innerHTML = `${hard(song)}${isDone(song) ? '<b>✓ Completada</b>' : focused ? '<b>Tu canción de ahora</b>' : ''}`;
+    $('b-focus').hidden = focused;
+    $('b-focus').textContent = isDone(song) ? 'Volver a practicarla' : 'Quiero aprender esta';
     let n = 0;
     $('b-lyrics').innerHTML = this.rows.map((r) => (r.label ? `<h2>${r.label}</h2>` : `<p class="${r.chart ? 'chart' : ''}">${r.cells.map((c) => {
       const k = c.chord ? n++ : n, cls = k < this.pos ? 'done' : c.chord && k === this.pos ? 'now' : '';
@@ -246,7 +255,9 @@ const songbook = {
     $('b-demo').classList.toggle('main', !!cur && this.misses < 3);
     $('b-song').classList.toggle('over', !cur);
     $('b-next').hidden = !!cur;
-    if (!cur) { const next = upNext(song); $('b-next').href = '#cancion-' + next.id; $('b-next').textContent = `Siguiente: ${next.title}`; }
+    $('b-next').classList.toggle('main', isDone(song));
+    $('b-done').hidden = !!cur || isDone(song) || !whole;
+    $('b-again').textContent = cur ? 'Empezar de nuevo' : 'Tocarla otra vez';
     $('b-story').hidden = !!cur || !this.news;
     if (this.news) $('b-story').innerHTML = `${this.news.moved ? `<b>${this.news.at < STORY.length ? `Nueva parada: ${STORY[this.news.at].place}` : 'Fin del camino'}</b>` : ''}${story(this.news)}`;
     $('b-fix').hidden = !cur || this.misses < 3;
@@ -292,7 +303,7 @@ const songbook = {
     delete progress.spots[this.song.id];
     if (!this.helped) {
       const n = progress.songs[this.song.id] = (progress.songs[this.song.id] || 0) + 1;
-      this.ending += n === LEARNED ? ' ¡Y con esta, canción aprendida!' : n < LEARNED ? ` La llevas tocada ${n} de ${LEARNED} veces para darla por aprendida.` : '';
+      if (!isDone(this.song)) this.ending += `${n > 1 ? ` Ya la has tocado entera ${times(n)}.` : ''} ¿Ya te la sabes? Eso lo decides tú.`;
       const now = stage();
       if (now.at !== before.at || now.k !== before.k) this.news = { ...now, moved: now.at !== before.at };
     } else this.ending += ' Para que cuente, tócala entera y sin escuchar los acordes.';
@@ -309,6 +320,18 @@ const songbook = {
 const r768 = () => innerWidth <= 760;
 $('b-lyrics').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) songbook.jump(+b.dataset.k); };
 $('b-again').onclick = () => { delete progress.spots[songbook.song.id]; save(); songbook.restart(); };
+$('b-focus').onclick = () => { focusOn(songbook.song.id); songbook.draw(); };
+$('b-done').onclick = () => {
+  complete(songbook.song.id);
+  songbook.ending = `¡${songbook.song.title}, completada! Enhorabuena, ${NAME}. Ahora elige la siguiente.`;
+  songbook.draw();
+};
+$('b-next').onclick = (e) => { e.preventDefault(); toLibrary(); };
+$('b-list').onclick = (e) => {
+  const what = e.target.closest('[data-do]')?.dataset.do;
+  if (what === 'done') { complete(progress.focus); songbook.draw(); }
+  if (what === 'library') toLibrary();
+};
 $('b-capo').onclick = () => { songbook.capo = !songbook.capo; songbook.say = songbook.capo ? `Pon la cejilla en el traste ${songbook.song.capo}. Los dedos van igual y ahora suena en el tono del disco. Si tocas encima del disco, ponte auriculares.` : 'Sin cejilla. Los dedos van igual, pero suena un poco más grave que el disco.'; songbook.draw(); };
 $('b-es').onclick = () => { progress.es = !progress.es; save(); songbook.draw(); };
 $('b-fix').onclick = () => { workshop.back = songbook.song; workshop.load(songbook.order[songbook.pos].chord); location.hash = 'acordes'; };
@@ -480,15 +503,15 @@ const journey = {
   mode: 'chord',
   draw() {
     const songs = SONGS.filter((s) => !s.secret || progress.secret), n = (s) => progress.songs[s.id] || 0;
-    const learned = songs.filter((s) => n(s) >= LEARNED), going = songs.filter((s) => n(s) < LEARNED && (n(s) || progress.spots[s.id])), { at } = stage();
+    const learned = progress.done.map(song), going = songs.filter((s) => !isDone(s) && (s.id === progress.focus || n(s) || progress.spots[s.id])).sort((a, b) => (b.id === progress.focus) - (a.id === progress.focus)), { at } = stage();
     const ids = Object.keys(CHORDS), known = ids.filter((c) => progress.chords[c] >= KNOWN), days = new Set([...Object.keys(progress.practice), ...Object.keys(progress.days)]).size;
     const sum = (k, one, many) => `<div><strong>${k}</strong>${k === 1 ? one : many}</div>`;
     $('j-title').textContent = learned.length || going.length || days ? `Así vas, ${NAME}` : `Aquí verás cómo avanzas, ${NAME}`;
-    $('j-sums').innerHTML = `<div><strong>${Math.min(at + 1, STORY.length)}</strong>${at < STORY.length ? `parada de ${STORY.length}: ${STORY[at].place}` : 'paradas: camino completo'}</div>` + sum(learned.length, 'canción aprendida', 'canciones aprendidas') + sum(known.length, 'acorde dominado', 'acordes dominados') + sum(days, 'día con la guitarra', 'días con la guitarra');
-    const group = (title, list) => (list.length ? `<h2>${title}</h2><ul>${list.map((s) => `<li><a href="#cancion-${s.id}"><b>${s.title}</b><span>${songStatus(s)}</span><i class="steps">${Array.from({ length: LEARNED }, (_, i) => `<i class="${i < n(s) ? 'on' : ''}"></i>`).join('')}</i></a></li>`).join('')}</ul>` : '');
-    $('j-songs').innerHTML = group('En marcha', going) + group('Aprendidas', learned)
-      + `<a class="btn main" href="#cancion-${upNext().id}">${progress.spots[upNext().id] ? 'Seguir con' : 'Tocar'} ${upNext().title}</a>`
-      + `<p class="note">Una canción está aprendida cuando la has tocado entera ${LEARNED} veces sin escuchar los acordes.</p>`;
+    $('j-sums').innerHTML = `<div><strong>${Math.min(at + 1, STORY.length)}</strong>${at < STORY.length ? `parada de ${STORY.length}: ${STORY[at].place}` : 'paradas: camino completo'}</div>` + sum(learned.length, 'canción completada', 'canciones completadas') + sum(known.length, 'acorde dominado', 'acordes dominados') + sum(days, 'día con la guitarra', 'días con la guitarra');
+    const group = (title, list) => (list.length ? `<h2>${title}</h2><ul>${list.map((s) => `<li><a href="#cancion-${s.id}"><b>${s.title}</b><span>${s.id === progress.focus ? 'Tu canción de ahora. ' : ''}${songStatus(s)}</span>${hard(s)}</a></li>`).join('')}</ul>` : '');
+    $('j-songs').innerHTML = group('En marcha', going) + group('Completadas', learned)
+      + (progress.focus ? `<a class="btn main" href="#cancion-${progress.focus}">Tocar ${song(progress.focus).title}</a>` : '<button class="main" id="j-pick">Elegir una canción</button>')
+      + `<p class="note">Una canción está completada cuando tú lo dices, después de tocarla entera.</p>`;
     $('j-chords').innerHTML = `<h2>Tus acordes</h2><ul>${ids.map((c) => { const k = progress.chords[c] || 0; return `<li><button data-c="${c}"><b>${cn(c)}</b><span>${k >= KNOWN ? 'Dominado' : k ? `${k} de ${KNOWN}` : 'Sin estrenar'}</span><i class="bar"><i style="width:${Math.min(100, (k / KNOWN) * 100)}%"></i></i></button></li>`; }).join('')}</ul>${progress.slow ? `<p class="note">El cambio que más te cuesta: de ${cn(progress.slow[0])} a ${cn(progress.slow[1])}. <a href="#cada-dia" id="j-slow">Practicarlo</a></p>` : ''}`;
     $('j-say').textContent = this.say ?? ''; this.say = null;
     $('j-link').hidden = true;
@@ -499,6 +522,7 @@ $('j-chords').onclick = (e) => {
   if (b) { workshop.load(b.dataset.c); location.hash = 'acordes'; }
   if (e.target.id === 'j-slow') { daily.stop(); daily.panel = 'change'; daily.use(progress.slow); }
 };
+$('j-songs').onclick = (e) => { if (e.target.id === 'j-pick') toLibrary(); };
 $('j-copy').onclick = async () => {
   const link = `${location.origin}${location.pathname}#copia=${pack()}`;
   try {

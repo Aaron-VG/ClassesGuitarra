@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHORDS, OPEN, notesOf, shift, strum } from '../js/music.js';
 import { Onsets, chroma, nameChord, pitch, rms, wrongNote } from '../js/detect.js';
-import { SONGS, chordsOf, rowsOf } from '../js/songs.js';
+import { LEVELS, SONGS, chordsOf, difficulty, rowsOf } from '../js/songs.js';
 import { CHOSEN, STORY, SURPRISES } from '../js/personal.js';
 import { parse, timeOf } from '../js/rhythm.js';
 import { NEED, clean, merge, pack, stage, unpack } from '../js/store.js';
@@ -115,6 +115,23 @@ test('progress survives a trip through a link and merging never loses anything',
   assert.deepEqual(m.spots, { 'jesse-james': [12, false] });
   assert.ok(m.opened && m.secret);
   assert.deepEqual(merge(m, b), m);
+});
+
+test('he decides what is completed: a completed song stops being the one he is learning, also in a copy', () => {
+  assert.deepEqual(clean({ songs: { stay: 3, 'the-river': 1 } }).done, ['stay']); // learned under the old rule
+  assert.deepEqual(clean({ songs: { stay: 3 }, done: [] }).done, []);
+  const a = clean({ focus: 'stay', done: ['the-river', 'nope', 'the-river'] }), b = clean({ focus: 'clementine', done: ['stay'] });
+  assert.deepEqual([a.focus, a.done], ['stay', ['the-river']]);
+  assert.deepEqual([merge(a, b).focus, merge(a, b).done], ['clementine', ['the-river', 'stay']]);
+  assert.equal(clean({ focus: 'stay', done: ['stay'] }).focus, null);
+  assert.equal(clean({ focus: '<b>' }).focus, null);
+});
+
+test('two easy chords are easy, barres are hard', () => {
+  const level = (id) => LEVELS[difficulty(SONGS.find((s) => s.id === id)).level];
+  assert.equal(level('clementine'), 'Fácil');
+  assert.equal(level('knockin-on-heavens-door'), 'Media');
+  assert.equal(level('give-a-little-bit'), 'Difícil');
 });
 
 test('a broken or tampered link cannot put anything strange in his progress', () => {
