@@ -8,7 +8,7 @@ export class Listener extends EventTarget {
   mode = 'chord'; // 'chord': name each strum. 'note': name each plucked string. 'tuner': follow the pitch.
   micOn = false;
   #ctx; #analyser; #micGain; #stream; #buf = new Float32Array(SIZE);
-  #onsets = new Onsets(); #onset = 0; #heard = true; #demoUntil = 0; #sources = new Set();
+  #onsets = new Onsets(); #onset = 0; #heard = true; #demoUntil = 0; #sources = new Set(); #strokes = new Map(); #ringing;
 
   async #audio() {
     if (!this.#ctx) {
@@ -59,9 +59,37 @@ export class Listener extends EventTarget {
     src.start();
   }
 
+  async ready() { await this.#audio(); return this.#ctx; }
+
+  // One stroke of a rhythm at an exact time. It is only to be heard: the detector does not judge it.
+  stroke(notes, { up = false, at = 0, gain = 1 } = {}) {
+    const ctx = this.#ctx, key = notes.join() + up;
+    let buffer = this.#strokes.get(key);
+    if (!buffer) {
+      const data = strum(up ? notes.slice(-4).reverse() : notes, ctx.sampleRate, { spread: 0.009 });
+      buffer = ctx.createBuffer(1, data.length, ctx.sampleRate);
+      buffer.copyToChannel(data, 0);
+      this.#strokes.set(key, buffer);
+    }
+    const src = ctx.createBufferSource(), vol = ctx.createGain();
+    src.buffer = buffer; vol.gain.value = gain;
+    src.connect(vol).connect(ctx.destination);
+    this.#ringing?.gain.setTargetAtTime(0, at, 0.015); // the hand stops the strings it hits again
+    this.#ringing = vol;
+    src.onended = () => this.#sources.delete(src);
+    this.#sources.add(src);
+    this.#demoUntil = performance.now() + (at - ctx.currentTime + buffer.duration) * 1000 + 200;
+    this.#heard = true;
+    src.start(at);
+  }
+
   get playing() { return performance.now() < this.#demoUntil; } // the demo guitar, not him
 
-  hush() { this.#sources.forEach((s) => s.stop()); this.#heard = true; }
+  hush() {
+    this.#sources.forEach((s) => s.stop());
+    this.#demoUntil = Math.min(this.#demoUntil, performance.now() + 200); // and listen to him again
+    this.#heard = true;
+  }
 
   #emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
 

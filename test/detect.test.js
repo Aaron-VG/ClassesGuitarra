@@ -4,6 +4,7 @@ import { CHORDS, OPEN, notesOf, shift, strum } from '../js/music.js';
 import { Onsets, chroma, nameChord, pitch, rms, wrongNote } from '../js/detect.js';
 import { SONGS, chordsOf, rowsOf } from '../js/songs.js';
 import { CHOSEN, STORY, SURPRISES } from '../js/personal.js';
+import { parse, timeOf } from '../js/rhythm.js';
 import { NEED, clean, merge, pack, stage, unpack } from '../js/store.js';
 
 const SR = 48000;
@@ -155,4 +156,17 @@ test('counts each strum once, although ringing strings swell on their own', () =
   }
   assert.equal(heard.length, 10, heard.map((h) => h.toFixed(2)).join(' '));
   heard.forEach((h, k) => assert.ok(h - (k + 0.5) > -0.01 && h - (k + 0.5) < 0.15));
+});
+
+test('every rhythm is a whole bar that starts with a down stroke, and swing only delays the second half of a beat', () => {
+  for (const s of SONGS) {
+    if (s.secret) continue;
+    assert.match(s.strum, /^D[DU.]+ \d+( ~)?$/, s.id);
+    const { cells, bpm } = parse(s.strum);
+    assert.ok([6, 8].includes(cells.length) && bpm >= 60 && bpm <= 210, s.id);
+    cells.forEach((c, i) => assert.notEqual(c, i % 2 ? 'D' : 'U', `${s.id}: down on the beat, up between beats`));
+  }
+  const at = (strum) => [0, 1, 2, 8].map((i) => +timeOf(parse(strum), i).toFixed(3));
+  assert.deepEqual(at('D.DU.UDU 120'), [0, 0.25, 0.5, 2]);
+  assert.deepEqual(at('D.DUDUDU 120 ~'), [0, 0.333, 0.5, 2]);
 });

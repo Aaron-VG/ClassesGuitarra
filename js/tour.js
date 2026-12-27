@@ -11,6 +11,7 @@ const STEPS = [
   { to: '#canciones', on: '#mic', live: true, title: 'Deja que te escuche', text: 'Pulsa ahora este botón. El navegador te preguntará si puede usar el micrófono: di que sí. Solo escucha, no graba nada.', heard: '¡Ya te oigo! Cuando no quieras que escuche, vuelve a pulsarlo.' },
   { to: FIRST, on: '#b-now', title: 'Coge la guitarra y toca', text: 'Aquí ves el acorde que toca y dónde va cada dedo. Tócalo una vez. Si está bien, la canción pasa sola al siguiente. Sin prisa: te espera.' },
   { to: FIRST, on: '#b-demo', title: '¿No te sale?', text: 'Con este botón oyes cómo tiene que sonar. Y si fallas tres veces, aparecerá otro para ayudarte con los dedos.' },
+  { to: FIRST, on: '#b-rhythm', title: 'Llévalo con ritmo', text: 'Cada flecha es un golpe: hacia abajo o hacia arriba. Pulsa «Oír el ritmo» para aprenderlo. Con «Solo luces» te marca el compás en silencio mientras tocas.' },
   { to: '#canciones', on: 'nav', title: 'Aquí arriba está lo demás', text: '«Acordes» te dice qué dedo falla. «Cada día» es una práctica de diez minutos. En «Progreso» ves lo que ya te sabes, y se guarda solo.' },
   { to: '#canciones', on: '#help', title: '¡Listo!', text: 'Si se te olvida algo, pulsa «Ayuda» y te lo vuelvo a contar. Ahora, a por la primera canción.', last: 'Empezar a tocar' },
 ];

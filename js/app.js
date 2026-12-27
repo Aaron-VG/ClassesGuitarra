@@ -7,6 +7,7 @@ import { KNOWN, LEARNED, NEED, dayKey, pack, progress, restore, save, stage } fr
 import { trail } from './trail.js';
 import { avatar } from './avatar.js';
 import { tour } from './tour.js';
+import { Player, parse } from './rhythm.js';
 
 const $ = (id) => document.getElementById(id);
 const ear = new Listener();
@@ -143,13 +144,45 @@ $('p-wrap').onclick = () => present.set(false);
 
 /* ---------- 2. songbook ---------- */
 
+const beat = new Player(ear, (k) => $('r-cells').querySelectorAll('i').forEach((c, i) => c.classList.toggle('on', i === k)));
+const rhythm = {
+  slow: true,
+  load(song) {
+    beat.stop();
+    this.now = song?.strum ? parse(song.strum) : null;
+    if (this.now) {
+      $('r-cells').innerHTML = this.now.cells.map((c, i) => `<i class="${c === 'U' ? 'up' : ''}">${c === '.' ? '<svg viewBox="0 0 24 30"></svg>' : '<svg viewBox="0 0 24 30"><path d="M12 3V26M4 18L12 27L20 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<small>${i % 2 ? 'y' : i / 2 + 1}</small></i>`).join('');
+      $('r-cells').setAttribute('aria-label', `Un compás: ${this.now.cells.map((c) => ({ D: 'abajo', U: 'arriba', '.': 'deja sonar' })[c]).join(', ')}`);
+    }
+  },
+  draw() {
+    $('b-rhythm').hidden = !this.now || !songbook.order[songbook.pos];
+    $('b-rhythm').classList.toggle('going', !!beat.on);
+    $('r-play').textContent = beat.on === 'sound' ? 'Parar' : 'Oír el ritmo';
+    $('r-light').textContent = beat.on === 'silent' ? 'Parar' : 'Solo luces';
+    $('r-speed').setAttribute('aria-pressed', this.slow);
+    $('r-say').textContent = beat.on === 'sound' ? 'Mientras suena no te escucho. Cuando lo tengas, pulsa «Parar».'
+      : beat.on === 'silent' ? 'Sigue la luz. Va en silencio para poder oírte a ti.'
+      : 'Repite este compás hasta que toque cambiar de acorde.';
+  },
+  start(sound) {
+    const cur = () => songbook.order[songbook.pos];
+    beat.start({ ...this.now, bpm: this.now.bpm * (this.slow ? 0.6 : 1) }, () => notesOf(CHORDS[cur().chord].frets).map((n) => (n == null ? n : n + songbook.fret)), sound);
+    this.draw();
+  },
+  stop() { beat.stop(); this.draw(); },
+};
+$('r-play').onclick = () => (beat.on === 'sound' ? rhythm.stop() : rhythm.start(true));
+$('r-light').onclick = () => (beat.on === 'silent' ? rhythm.stop() : rhythm.start(false));
+$('r-speed').onclick = () => { rhythm.slow = !rhythm.slow; if (beat.on) rhythm.start(beat.on === 'sound'); else rhythm.draw(); };
+
 const songbook = {
   mode: 'chord', song: null, capo: false,
   get fret() { return this.capo ? this.song.capo : 0; },
   open(id) {
     this.song = SONGS.find((s) => s.id === id) ?? null;
     this.capo = false;
-    if (!this.song) return;
+    if (!this.song) return beat.stop();
     this.restart();
     const spot = progress.spots[id];
     if (spot && spot[0] < this.order.length) {
@@ -158,10 +191,11 @@ const songbook = {
     }
   },
   restart() {
-    this.pos = 0; this.times = []; this.last = 0; this.misses = 0; this.helped = false; this.worst = null; this.news = null;
+    this.pos = 0; this.times = []; this.last = 0; this.misses = 0; this.helped = false; this.worst = null; this.news = null; this.heardAt = 0; this.slipped = false;
     this.rows = rowsOf(this.song);
     this.order = this.rows.flatMap((r) => r.cells ?? []).filter((c) => c.chord);
     this.say = 'Toca el primer acorde cuando quieras. Sin prisa: la canción te espera.';
+    rhythm.load(this.song);
     this.draw();
   },
   draw() {
@@ -208,7 +242,7 @@ const songbook = {
     const w = this.worst;
     $('b-say').textContent = cur ? this.say : `${this.ending}${w ? ` El cambio más lento ha sido de ${cn(w.from)} a ${cn(w.to)}: ${(w.ms / 1000).toFixed(1).replace('.', ',')} segundos.` : ''}`;
     $('b-demo').hidden = !cur && !w;
-    $('b-demo').textContent = cur ? 'Escuchar este acorde' : 'Practicar ese cambio';
+    $('b-demo').textContent = cur ? 'Oír este acorde' : 'Practicar ese cambio';
     $('b-demo').classList.toggle('main', !!cur && this.misses < 3);
     $('b-song').classList.toggle('over', !cur);
     $('b-next').hidden = !!cur;
@@ -220,24 +254,35 @@ const songbook = {
     $('b-capo').hidden = !song.capo;
     if (song.capo) $('b-capo').textContent = `Como en el disco: cejilla en el traste ${song.capo}`;
     $('b-capo').setAttribute('aria-pressed', this.capo);
+    rhythm.draw();
   },
   chord(ev) {
     const cur = this.song && this.order[this.pos];
     if (!cur) return;
     ev = { ...ev, id: shift(ev.id, -this.fret) }; // with a capo, a G shape sounds higher: think in shapes
+    const now = performance.now(), prev = this.order[this.pos - 1], strumming = now - this.heardAt < 900;
+    this.heardAt = now;
     if (ev.id === cur.chord) {
-      const now = performance.now(), prev = this.order[this.pos - 1];
+      this.slipped = false;
       if (prev && prev.chord !== cur.chord && !this.demo && this.last) this.times.push({ from: prev.chord, to: cur.chord, ms: now - this.last });
       this.last = this.demo ? 0 : now; this.pos++; this.misses = 0;
       this.say = line('right', { chord: cn(cur.chord) });
       mark(cur.chord);
       if (this.pos === this.order.length) this.finish();
       else if (!this.demo) { progress.spots[this.song.id] = [this.pos, this.helped]; save(); }
-    } else { this.misses++; this.say = complain(ev, cur.chord) + (this.misses === 3 ? ` ${line('stuck')}` : ''); }
+    } else if (prev && ev.id === prev.chord && !this.demo) {
+      // Still strumming the chord he has just played: that is the rhythm, not a mistake. Only after a good while, offer help
+      this.last = now; this.slipped = false; this.misses += 1 / 8;
+      this.say = this.misses === 3 ? line('stuck') : `Sigue el ritmo con ${cn(prev.chord)}. Cuando toque, cambia a ${cn(cur.chord)}.`;
+    } else if (strumming && !this.slipped && !this.demo) {
+      this.slipped = true; // halfway through a change two chords mix: wait for the next strum before correcting him
+      return;
+    } else { this.misses = Math.floor(this.misses) + 1; this.say = complain(ev, cur.chord) + (this.misses === 3 ? ` ${line('stuck')}` : ''); }
     this.demo = false;
     this.draw();
   },
   finish() {
+    rhythm.stop();
     const before = stage();
     this.ending = SURPRISES[this.song.id] ?? line('finish', { song: this.song.title });
     if (!progress.secret && !this.song.secret) this.ending += ' Y se ha abierto la canción secreta: está al final de la lista.';
@@ -259,7 +304,7 @@ const songbook = {
     this.say = `Desde aquí. Toca ${cn(this.order[k].chord)} cuando quieras.`;
     this.draw();
   },
-  hide() { this.last = 0; }, // time spent on another page is not a slow chord change
+  hide() { this.last = 0; rhythm.stop(); }, // time spent on another page is not a slow chord change
 };
 const r768 = () => innerWidth <= 760;
 $('b-lyrics').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) songbook.jump(+b.dataset.k); };
@@ -270,6 +315,7 @@ $('b-fix').onclick = () => { workshop.back = songbook.song; workshop.load(songbo
 $('b-demo').onclick = () => {
   const cur = songbook.order[songbook.pos];
   if (cur) {
+    if (beat.on === 'sound') rhythm.stop();
     songbook.demo = songbook.helped = true;
     return ear.play(notesOf(CHORDS[cur.chord].frets).map((n) => (n == null ? n : n + songbook.fret)));
   }
