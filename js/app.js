@@ -1,7 +1,8 @@
-import { CHORDS, OPEN, chordName, noteName, notesOf } from './music.js';
+import { CHORDS, OPEN, chordName, noteName, notesOf, shift } from './music.js';
 import { wrongNote } from './detect.js';
 import { Listener } from './listen.js';
-import { SONGS } from './songs.js';
+import { GROUPS, SONGS, chordsOf, rowsOf } from './songs.js';
+import { dayKey, progress, save } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const ear = new Listener();
@@ -45,7 +46,7 @@ function fretboard(id, marks, now) {
 /* ---------- 1. the present ---------- */
 
 const present = {
-  mode: 'chord', about: 'How it begins. Whichever version you choose, this is the first thing he sees: the page stays wrapped until it hears his guitar. Your own message, photo or video goes behind the bow.',
+  mode: 'chord',
   amp: [0, 0, 0, 0, 0, 0],
   draw() {
     const body = 'M470 280C470 130 550 66 650 78C730 88 748 132 808 126C876 118 900 26 1010 26C1130 26 1180 150 1180 280C1180 410 1130 534 1010 534C900 534 876 442 808 434C748 428 730 472 650 482C550 494 470 430 470 280Z';
@@ -94,6 +95,8 @@ const present = {
   },
   set(open, id) {
     this.opened = open;
+    if (open) { progress.opened = true; save(); }
+    document.body.classList.toggle('wrapped', !open);
     $('guitar').classList.toggle('open', open);
     $('p-title').textContent = open ? 'Per molts anys!' : 'Strum any chord to open your present';
     $('p-text').textContent = open ? `That ${cn(id)} opened it. (Sample text: this is where your birthday message to him goes.)` : 'Turn on the microphone, pick up your guitar and play. The bow is listening.';
@@ -106,51 +109,88 @@ $('p-wrap').onclick = () => present.set(false);
 /* ---------- 2. songbook ---------- */
 
 const songbook = {
-  mode: 'chord', about: 'The song is the teacher. He picks a song and it waits for him: it only moves on when it hears the right chord, and at the end it tells him which change slowed him down. Best if he already knows a few chords and mostly wants to play.',
-  song: 0,
-  load(i = this.song) {
-    this.song = i; this.pos = 0; this.times = []; this.last = 0;
-    this.parts = SONGS[i].lines.map((l) => l.split(/(?=\[)/).map((p) => { const m = p.match(/^\[(.+?)\](.*)$/); return m ? { chord: m[1], text: m[2] } : { text: p }; }));
-    this.order = this.parts.flat().filter((p) => p.chord);
+  mode: 'chord', song: null, capo: false,
+  get fret() { return this.capo ? this.song.capo : 0; },
+  open(id) {
+    this.song = SONGS.find((s) => s.id === id) ?? null;
+    this.capo = false;
+    if (this.song) this.restart();
+  },
+  restart() {
+    this.pos = 0; this.times = []; this.last = 0; this.misses = 0; this.helped = false; this.worst = null;
+    this.rows = rowsOf(this.song);
+    this.order = this.rows.flatMap((r) => r.cells ?? []).filter((c) => c.chord);
     this.say = 'Play the first chord when you are ready. No hurry: the song waits.';
     this.draw();
   },
   draw() {
-    const song = SONGS[this.song], cur = this.order[this.pos], next = this.order[this.pos + 1];
-    $('b-songs').innerHTML = SONGS.map((s, i) => `<button data-i="${i}" aria-pressed="${i === this.song}">${s.title}</button>`).join('');
-    $('b-title').textContent = song.title; $('b-from').textContent = song.from;
+    $('b-list').hidden = !!this.song; $('b-song').hidden = !this.song;
+    if (this.song) this.drawSong(); else this.drawList();
+  },
+  drawList() {
+    $('b-list').innerHTML = `<h1>What shall we play?</h1>${GROUPS.map((g, i) => `<div><h2>${g}</h2><div class="sleeves">${SONGS.filter((s) => s.group === i).map((s) => {
+      const n = progress.songs[s.id] || 0;
+      return `<a href="#song-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span><span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${n ? `Played ${n === 1 ? 'once' : `${n} times`}` : 'Not played yet'}</span></a>`;
+    }).join('')}</div></div>`).join('')}`;
+  },
+  drawSong() {
+    const song = this.song, cur = this.order[this.pos], next = this.order[this.pos + 1];
+    $('b-title').textContent = song.title; $('b-from').textContent = song.by; $('b-tip').textContent = song.tip;
     let n = 0;
-    $('b-lyrics').innerHTML = this.parts.map((line) => `<p>${line.map((p) => {
-      const k = p.chord ? n++ : n - 1, cls = !p.chord ? (n < this.pos ? 'done' : '') : k < this.pos ? 'done' : k === this.pos ? 'now' : '';
-      return `<span class="seg ${cls}"><b>${p.chord ? cn(p.chord) : ''}</b><span>${p.text}</span></span>`;
-    }).join('')}</p>`).join('');
-    const worst = !cur && this.times.length ? this.times.reduce((a, b) => (b.ms > a.ms ? b : a)) : null;
-    this.worst = worst;
+    $('b-lyrics').innerHTML = this.rows.map((r) => (r.label ? `<h2>${r.label}</h2>` : `<p class="${r.chart ? 'chart' : ''}">${r.cells.map((c) => {
+      const k = c.chord ? n++ : n, cls = k < this.pos ? 'done' : c.chord && k === this.pos ? 'now' : '';
+      return `<span class="seg ${cls}"><b>${c.chord ? cn(c.chord) : ''}</b>${r.chart ? '' : `<span>${c.text}</span>`}</span>`;
+    }).join('')}</p>`)).join('');
+    if (r768()) $('b-lyrics').querySelector('.now')?.scrollIntoView({ block: 'center' });
     $('b-now').innerHTML = cur
       ? `${chordBox(cur.chord)}<div><strong>${cn(cur.chord)}</strong>${next ? `then ${cn(next.chord)}` : 'last one'}</div>`
-      : `<strong style="grid-column:1/-1">Bravo!</strong>`;
-    $('b-say').textContent = cur ? this.say : `You played all ${this.order.length} chords. ${worst ? `The slowest change was ${cn(worst.from)} to ${cn(worst.to)}, ${(worst.ms / 1000).toFixed(1)} seconds.` : ''}`;
+      : '<strong style="grid-column:1/-1">Bravo!</strong>';
+    const w = this.worst;
+    $('b-say').textContent = cur ? this.say : `You reached the end of ${song.title}.${w ? ` The slowest change was ${cn(w.from)} to ${cn(w.to)}, ${(w.ms / 1000).toFixed(1)} seconds.` : ''}`;
+    $('b-demo').hidden = !cur && !w;
     $('b-demo').textContent = cur ? 'Play this one for me' : 'Practise that change';
+    $('b-demo').classList.toggle('main', this.misses < 3);
+    $('b-next').hidden = !!cur;
+    $('b-fix').hidden = !cur || this.misses < 3;
+    if (cur) $('b-fix').textContent = `Help me with ${cn(cur.chord)}`;
+    $('b-capo').hidden = !song.capo;
+    $('b-capo').textContent = `Match the record: capo on fret ${song.capo}`;
+    $('b-capo').setAttribute('aria-pressed', this.capo);
   },
   chord(ev) {
-    const cur = this.order[this.pos];
+    const cur = this.song && this.order[this.pos];
     if (!cur) return;
+    ev = { ...ev, id: shift(ev.id, -this.fret) }; // with a capo, a G shape sounds higher: think in shapes
     if (ev.id === cur.chord) {
       const now = performance.now(), prev = this.order[this.pos - 1];
-      if (prev && prev.chord !== cur.chord) this.times.push({ from: prev.chord, to: cur.chord, ms: now - this.last });
-      this.last = now; this.pos++;
+      if (prev && prev.chord !== cur.chord && !this.demo && this.last) this.times.push({ from: prev.chord, to: cur.chord, ms: now - this.last });
+      this.last = this.demo ? 0 : now; this.pos++; this.misses = 0;
       this.say = `Yes, ${cn(cur.chord)}.`;
-    } else this.say = complain(ev, cur.chord);
+      if (this.pos === this.order.length) this.finish();
+    } else { this.misses++; this.say = complain(ev, cur.chord); }
+    this.demo = false;
     this.draw();
   },
+  finish() {
+    this.worst = this.times.length ? this.times.reduce((a, b) => (b.ms > a.ms ? b : a)) : null;
+    if (this.worst) progress.slow = [this.worst.from, this.worst.to];
+    if (!this.helped) progress.songs[this.song.id] = (progress.songs[this.song.id] || 0) + 1;
+    save();
+  },
+  hide() { this.last = 0; }, // time spent on another page is not a slow chord change
 };
-$('b-songs').onclick = (e) => { const b = e.target.closest('button'); if (b) songbook.load(+b.dataset.i); };
-$('b-again').onclick = () => songbook.load();
+const r768 = () => innerWidth <= 760;
+$('b-again').onclick = () => songbook.restart();
+$('b-capo').onclick = () => { songbook.capo = !songbook.capo; songbook.say = songbook.capo ? `Put the capo on fret ${songbook.song.capo}. Same finger shapes, and now it matches the record.` : 'No capo. Same shapes, a little lower than the record.'; songbook.draw(); };
+$('b-fix').onclick = () => { workshop.back = songbook.song; workshop.load(songbook.order[songbook.pos].chord); location.hash = 'chords'; };
 $('b-demo').onclick = () => {
   const cur = songbook.order[songbook.pos];
-  if (cur) return ear.play(notesOf(CHORDS[cur.chord].frets));
-  if (songbook.worst) { daily.stop(); daily.pair = [songbook.worst.from, songbook.worst.to]; daily.panel = 'change'; }
-  location.hash = 'daily';
+  if (cur) {
+    songbook.demo = songbook.helped = true;
+    return ear.play(notesOf(CHORDS[cur.chord].frets).map((n) => (n == null ? n : n + songbook.fret)));
+  }
+  daily.stop(); daily.panel = 'change'; daily.use([songbook.worst.from, songbook.worst.to]);
+  location.hash = 'every-day';
 };
 
 function complain(ev, want) {
@@ -162,7 +202,6 @@ function complain(ev, want) {
 /* ---------- 3. chord workshop ---------- */
 
 const workshop = {
-  about: 'A patient teacher for clean chords. Strum, and it says whether the chord is right and which finger looks wrong. If a string is muffled, he plays them one at a time to find it. Best if his chords buzz or sound muffled and he doesn’t know why.',
   id: 'Am', checking: false, at: -1, marks: [],
   get mode() { return this.checking ? 'note' : 'chord'; },
   load(id = this.id, checking = false) {
@@ -174,6 +213,8 @@ const workshop = {
   string(s = this.at) { return `the ${ordinal[s]} string${s === 0 || s === 5 ? '' : ` (${noteName(OPEN[s], solfege)})`}`; },
   draw() {
     $('w-chords').innerHTML = Object.keys(CHORDS).map((c) => `<button data-c="${c}" aria-pressed="${c === this.id}">${cn(c)}</button>`).join('');
+    $('w-back').hidden = !this.back;
+    if (this.back) { $('w-back').href = '#song-' + this.back.id; $('w-back').textContent = `Back to ${this.back.title}`; }
     $('w-title').textContent = cn(this.id); $('w-say').textContent = this.say;
     $('w-board').innerHTML = fretboard(this.id, this.marks, this.at);
     $('w-mode').textContent = this.checking ? 'Back to strumming' : 'Check string by string';
@@ -233,21 +274,28 @@ $('w-wrong').onclick = () => workshop.demo(false);
 
 const PAIRS = [['Am', 'E'], ['G', 'D'], ['C', 'G'], ['Am', 'C']];
 const daily = {
-  about: 'A small habit with visible progress. A short routine each day, with a number that goes up: how many clean chord changes in a minute. Best if he likes a challenge, or needs a nudge to pick up the guitar.',
-  panel: 'change', pair: PAIRS[0], count: 0, left: 60, running: false, week: [['Mon', 14], ['Tue', 17], ['Wed', 16], ['Thu', 21], ['Fri', 24], ['Today', 0]],
+  panel: 'change', pair: progress.slow ?? PAIRS[0], count: 0, left: 60, running: false,
+  use(pair) { this.pair = pair; this.count = 0; this.left = 60; this.say = undefined; },
+  week() {
+    return [6, 5, 4, 3, 2, 1, 0].map((ago) => {
+      const d = new Date(); d.setDate(d.getDate() - ago);
+      return [ago ? d.toLocaleDateString('en', { weekday: 'short' }) : 'Today', progress.days[dayKey(d)] || 0];
+    });
+  },
   get mode() { return this.panel === 'tune' ? 'tuner' : 'chord'; },
   draw() {
     $('d-tune').setAttribute('aria-pressed', this.panel === 'tune');
     $('d-change').setAttribute('aria-pressed', this.panel === 'change');
-    $('d-week').innerHTML = `Clean changes per minute (sample week)<div class="bars">${this.week.map(([d, v]) => `<div class="${d === 'Today' ? 'today' : ''}">${v || '–'}<i style="--v:${v}"></i>${d}</div>`).join('')}</div>`;
+const week = this.week(), top = Math.max(20, ...week.map((d) => d[1]));
+    $('d-week').innerHTML = `<h2>Best minute, day by day</h2>${week.some((d) => d[1]) ? '' : 'Your first minute will show up here.'}<div class="bars">${week.map(([d, v]) => `<div class="${d === 'Today' ? 'today' : ''}">${v || '–'}<i style="height:${(v / top) * 64}px"></i>${d}</div>`).join('')}</div>`;
     if (this.panel === 'tune') {
       $('d-panel').innerHTML = `<div class="count"><strong id="t-note" style="font-size:clamp(70px,11vw,120px)">–</strong><span id="t-cents"></span></div><div class="gauge"><i id="t-pin"></i></div>
         <p class="say" id="t-say" role="status">Pluck any string. I will work out which one it is.</p>
         <div class="strings">${OPEN.map((m, s) => `<button data-s="${s}" aria-label="Demo: ${ordinal[s]} string">${noteName(m, solfege)}</button>`).join('')}</div><p>No guitar here? The buttons play each string a little out of tune.</p>`;
       return;
     }
-    const known = PAIRS.some((p) => p.join() === this.pair.join());
-    $('d-panel').innerHTML = `<div class="row pick" id="c-pairs">${(known ? PAIRS : [this.pair, ...PAIRS]).map((p) => `<button data-p="${p}" aria-pressed="${p.join() === this.pair.join()}">${p.map(cn).join(' – ')}</button>`).join('')}</div>
+    const same = (a, b) => a.join() === b.join(), extra = [progress.slow, this.pair].filter((p, i, all) => p && !PAIRS.some((q) => same(p, q)) && all.findIndex((q) => q && same(p, q)) === i);
+    $('d-panel').innerHTML = `<div class="row pick" id="c-pairs">${[...extra, ...PAIRS].map((p) => `<button data-p="${p}" aria-pressed="${p.join() === this.pair.join()}">${p.map(cn).join(' – ')}</button>`).join('')}</div>
       <div class="count"><strong>${this.count}</strong><span>seconds left<b>${this.left}</b></span></div>
       <div class="pair">${this.pair.map((c, i) => `<div class="${this.running && this.count % 2 === i ? 'now' : ''}">${chordBox(c)}${cn(c)}</div>`).join('')}</div>
       <p class="say" role="status">${this.say ?? 'Swap between the two chords as many times as you can. Only clean ones count.'}</p>
@@ -262,9 +310,9 @@ const daily = {
   stop() { clearInterval(this.clock); clearInterval(this.robot); this.running = false; },
   finish() {
     this.stop();
-    const best = Math.max(...this.week.slice(0, -1).map((d) => d[1]));
-    if (!this.demo) this.week.at(-1)[1] = Math.max(this.week.at(-1)[1], this.count);
-    this.say = this.demo ? 'That was the demo. Your turn.' : `${this.count} clean changes. ${this.count > best ? 'Your best this week!' : `Your best this week is ${best}.`}`;
+const best = Math.max(0, ...Object.values(progress.days)), key = dayKey();
+    if (!this.demo && this.count) { progress.days[key] = Math.max(progress.days[key] || 0, this.count); save(); }
+    this.say = this.demo ? 'That was the demo. Your turn.' : `${this.count} clean change${this.count === 1 ? '' : 's'}. ${this.count > best ? 'Your best so far!' : `Your best is ${best}.`}`;
     this.draw();
   },
   chord(ev) {
@@ -291,7 +339,7 @@ $('d-panel').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.s) ear.play([OPEN[b.dataset.s] + [-0.3, 0.12, -0.1, 0.02, 0.35, -0.18][b.dataset.s]], { seconds: 2.5 });
-  else if (b.dataset.p) { daily.stop(); daily.pair = b.dataset.p.split(','); daily.count = 0; daily.left = 60; daily.say = undefined; daily.draw(); }
+  else if (b.dataset.p) { daily.stop(); daily.use(b.dataset.p.split(',')); daily.draw(); }
   else if (b.id === 'c-go') { if (daily.running) { daily.finish(); } else daily.start(false); }
   else if (b.id === 'c-demo') daily.start(true);
 };
@@ -299,17 +347,21 @@ $('d-panel').onclick = (e) => {
 /* ---------- shell ---------- */
 
 const screens = { present, songbook, workshop, daily };
+const ROUTES = { present: 'present', songs: 'songbook', chords: 'workshop', 'every-day': 'daily' };
 function go() {
-  const next = location.hash.slice(1);
+  const hash = location.hash.slice(1), song = SONGS.find((s) => '#song-' + s.id === location.hash);
+  const next = song ? 'songbook' : ROUTES[hash] ?? (progress.opened ? 'songbook' : 'present');
   if (next !== tab) screens[tab].hide?.();
-  tab = screens[next] ? next : 'present';
+  tab = next;
   document.body.dataset.tab = tab;
+  document.body.classList.toggle('wrapped', tab === 'present' && !present.opened);
   for (const k in screens) $('s-' + k).hidden = k !== tab;
-  document.querySelectorAll('nav a').forEach((a) => (a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  document.querySelector('nav [aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  $('about').textContent = screens[tab].about;
+  document.querySelectorAll('nav a').forEach((a) => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   ear.hush(); ear.mode = screens[tab].mode;
-  if (tab === 'present') present.show(); else screens[tab].draw();
+  if (tab === 'present') present.show();
+  // Coming back from the workshop keeps his place in the song
+  else if (tab === 'songbook' && song?.id !== songbook.song?.id) { songbook.open(song?.id); songbook.draw(); } else screens[tab].draw();
+  if (tab === 'songbook') workshop.back = null;
   scrollTo(0, 0);
 }
 addEventListener('hashchange', go);
@@ -335,4 +387,5 @@ $('mic').onclick = async () => {
   $('mic').querySelector('span').textContent = ear.micOn ? 'Listening' : 'Turn on microphone';
 };
 
-present.draw(); songbook.load(); workshop.load(); go();
+$('f-present').onclick = () => present.set(false);
+present.draw(); workshop.load(); go();

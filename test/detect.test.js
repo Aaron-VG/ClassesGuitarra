@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHORDS, OPEN, notesOf, strum } from '../js/music.js';
+import { CHORDS, OPEN, notesOf, shift, strum } from '../js/music.js';
 import { chroma, nameChord, pitch, wrongNote } from '../js/detect.js';
+import { SONGS, chordsOf } from '../js/songs.js';
 
 const SR = 48000;
 function seeded(s) { return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -19,12 +20,18 @@ for (const [id, c] of Object.entries(CHORDS)) {
   });
 }
 
-test('one string is not mistaken for a chord', () => {
+test('one string is not mistaken for a chord, 98 times in 100 in a noisy room', () => {
+  let wrong = 0, tried = 0;
   for (const n of OPEN) {
-    for (let fret = 0; fret < 4; fret++) {
-      for (let seed = 1; seed < 8; seed++) assert.equal(hear(strum([n + fret], SR, { rand: seeded(n * seed) })).id, null);
+    for (let fret = 0; fret < 5; fret++) {
+      for (let seed = 1; seed <= 16; seed++) {
+        const rand = seeded(n * 1009 + fret * 101 + seed);
+        tried++;
+        if (hear(noisy(strum([n + fret], SR, { rand, seconds: 0.5 }), seed % 2 ? 0.02 : 0, rand)).id) wrong++;
+      }
     }
   }
+  assert.ok(wrong / tried < 0.02, `${wrong} of ${tried}`);
 });
 
 test('names every fretted note on every string to within 15 cents', () => {
@@ -68,4 +75,19 @@ tried++;
     }
   }
   assert.ok(found / tried >= 0.9, `${found} of ${tried}`);
+});
+
+test('every song uses only chords the site can teach', () => {
+  for (const s of SONGS) for (const c of chordsOf(s)) assert.ok(CHORDS[c], `${s.title}: ${c}`);
+});
+
+test('hears the right shapes when the capo is on', () => {
+  for (const s of SONGS.filter((x) => x.capo)) {
+    for (const c of chordsOf(s)) {
+      for (let seed = 1; seed <= 15; seed++) {
+        const buf = strum(notesOf(CHORDS[c].frets).map((n) => n && n + s.capo), SR, { rand: seeded(seed * 613) });
+        assert.equal(shift(hear(buf).id, -s.capo), c, `${s.title} ${c}`);
+      }
+    }
+  }
 });

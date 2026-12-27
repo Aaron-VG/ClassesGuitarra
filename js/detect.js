@@ -51,13 +51,17 @@ export function chroma(buf, sr) {
     out[((near % 12) + 12) % 12] += Math.sqrt(m) * (1 - Math.abs(midi - near)) * (f > 700 ? 0.5 : 1);
   }
   out.peaks = peaks;
-  // A thin string's fundamental can be faint, so also try an octave below, down to the lowest guitar note
-  out.stray = Math.min(...[base, base / 2].filter((b) => b === base || b > 80).map((b) => {
+  const soundAt = (f) => {
+    const i = Math.round((f * n) / sr);
+    return i < lo ? 0 : Math.max(...mag.slice(i - 1, i + 2));
+  };
+  // A string's fundamental can be faint, so also try an octave below if there is any sound there
+  out.stray = Math.min(...[base, base / 2].filter((b) => b === base || soundAt(b) > max * 0.04).map((b) => {
     let total = 0, stray = 0;
     for (const [f, m] of all) {
       if (f < b * 0.97) continue;
-      total += m;
-      if (Math.abs(12 * Math.log2(f / b / Math.round(f / b))) > 0.5) stray += m;
+      total += m * m; // energy, so that a hissing room does not count as other notes
+      if (Math.abs(12 * Math.log2(f / b / Math.round(f / b))) > 0.5) stray += m * m;
     }
     return total ? stray / total : 0;
   }));
@@ -74,7 +78,7 @@ export function rankChords(ch) {
 export function nameChord(ch) {
   const max = Math.max(...ch), ranked = rankChords(ch);
   if (!max) return { id: null, why: 'noise', ranked };
-  if (ch.stray < 0.05 || ch.filter((x) => x > max * 0.2).length < 3) return { id: null, why: 'single', ranked };
+  if (ch.stray < 0.035 || ch.filter((x) => x > max * 0.2).length < 3) return { id: null, why: 'single', ranked };
   if (ranked[0].score < 0.72) return { id: null, why: 'unclear', ranked };
   return { ...ranked[0], ranked, peaks: ch.peaks };
 }

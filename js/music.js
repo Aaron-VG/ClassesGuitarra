@@ -27,6 +27,13 @@ export function chordName(id, solfege) {
   return SOL[PC.indexOf(root)] + rest;
 }
 
+// The same chord moved by some frets: shift('G', 4) is 'B'. A capo does exactly this to the sound.
+export function shift(id, by) {
+  if (!id || !by) return id;
+  const [, root, rest] = id.match(/^([A-G]♯?)(.*)$/);
+  return PC[(PC.indexOf(root) + by + 12) % 12] + rest;
+}
+
 // Every chord the listener can name: 12 major, 12 minor
 export const TEMPLATES = PC.flatMap((n, r) => [['', [0, 4, 7]], ['m', [0, 3, 7]]].map(([suffix, steps]) => {
   const v = new Float32Array(12);
