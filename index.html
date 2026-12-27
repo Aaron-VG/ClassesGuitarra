@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guitar present mock-ups</title>
+<meta name="claude:search" content="Interactive mock-ups for a learn-guitar website given as a birthday present. Four screens to compare: a gift-wrapped guitar that opens when a chord is strummed, a songbook that waits for each chord, a chord workshop that checks string by string, and a ten-minute daily practice with a tuner. Bold flat colours like old record sleeves. Listens through the microphone, or plays demo chords.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-tab="present">
+<header>
+  <nav class="scroll" aria-label="Mock-ups">
+    <a href="#present">The present</a><a href="#songbook">Songbook</a><a href="#workshop">Chord workshop</a><a href="#daily">Ten minutes a day</a>
+  </nav>
+  <div class="tools">
+    <button id="names" aria-pressed="false" title="Switch chord names">C D E</button>
+    <button id="mic" aria-pressed="false"><i id="meter"></i><span>Turn on microphone</span></button>
+  </div>
+</header>
+<p id="notice" role="status" hidden></p>
+
+<main>
+<section id="s-present">
+  <div class="top">
+    <div>
+      <h1 id="p-title">Strum any chord to open your present</h1>
+      <p id="p-text" role="status">Turn on the microphone, pick up your guitar and play. The bow is listening.</p>
+    </div>
+    <div class="row"><button class="main" id="p-demo">Strum it for me</button><button id="p-wrap" hidden>Wrap it again</button><a class="btn main" id="p-go" href="#songbook" hidden>Start with a song</a></div>
+  </div>
+  <svg id="guitar" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="A guitar wrapped with a big ribbon bow"></svg>
+</section>
+
+<section id="s-songbook" hidden>
+  <div class="wrap book">
+    <div class="sheet">
+      <div class="row pick" id="b-songs"></div>
+      <h1 id="b-title"></h1>
+      <p id="b-from"></p>
+      <div id="b-lyrics"></div>
+    </div>
+    <aside>
+      <div id="b-now"></div>
+      <p class="say" id="b-say" role="status"></p>
+      <div class="row"><button class="main" id="b-demo">Play this one for me</button><button id="b-again">Start again</button></div>
+    </aside>
+  </div>
+</section>
+
+<section id="s-workshop" hidden>
+  <div class="wrap">
+    <div class="row pick" id="w-chords"></div>
+    <div class="head"><h1 id="w-title"></h1><p class="say" id="w-say" role="status"></p></div>
+    <div id="w-board"></div>
+    <div class="row">
+      <button class="main" id="w-mode"></button>
+      <button id="w-right">Demo: play it right</button>
+      <button id="w-wrong">Demo: lift a finger</button>
+    </div>
+  </div>
+</section>
+
+<section id="s-daily" hidden>
+  <div class="wrap day">
+    <div>
+      <h1>Today’s ten minutes</h1>
+      <ol id="d-steps">
+        <li><button id="d-tune" aria-pressed="false"><b>Tune up</b><span>2 min</span></button></li>
+        <li><button id="d-change" aria-pressed="true"><b>One-minute changes</b><span>3 min</span></button></li>
+        <li><a href="#songbook"><b>Play a song</b><span>5 min</span></a></li>
+      </ol>
+      <div id="d-week"></div>
+    </div>
+    <div id="d-panel"></div>
+  </div>
+</section>
+</main>
+<footer><p id="about"></p></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
