@@ -143,6 +143,8 @@ const songbook = {
       const k = c.chord ? n++ : n, cls = k < this.pos ? 'done' : c.chord && k === this.pos ? 'now' : '';
       return `<span class="seg ${cls}"><b>${c.chord ? cn(c.chord) : ''}</b>${r.chart ? '' : `<span>${c.text}</span>`}</span>`;
     }).join('')}</p>${r.es && progress.es ? `<p class="es">${r.es}</p>` : ''}`)).join('');
+    $('b-video').hidden = !song.video;
+    $('b-video').href = `https://www.youtube.com/watch?v=${song.video}`;
     $('b-es').hidden = !song.es;
     $('b-es').setAttribute('aria-pressed', progress.es);
     $('b-about').hidden = !song.about;
@@ -188,7 +190,7 @@ const songbook = {
 };
 const r768 = () => innerWidth <= 760;
 $('b-again').onclick = () => songbook.restart();
-$('b-capo').onclick = () => { songbook.capo = !songbook.capo; songbook.say = songbook.capo ? `Pon la cejilla en el traste ${songbook.song.capo}. Los dedos van igual y ahora suena en el tono del disco.` : 'Sin cejilla. Los dedos van igual, pero suena un poco más grave que el disco.'; songbook.draw(); };
+$('b-capo').onclick = () => { songbook.capo = !songbook.capo; songbook.say = songbook.capo ? `Pon la cejilla en el traste ${songbook.song.capo}. Los dedos van igual y ahora suena en el tono del disco. Si tocas encima del disco, ponte auriculares.` : 'Sin cejilla. Los dedos van igual, pero suena un poco más grave que el disco.'; songbook.draw(); };
 $('b-es').onclick = () => { progress.es = !progress.es; save(); songbook.draw(); };
 $('b-fix').onclick = () => { workshop.back = songbook.song; workshop.load(songbook.order[songbook.pos].chord); location.hash = 'acordes'; };
 $('b-demo').onclick = () => {
