@@ -151,7 +151,7 @@ const rhythm = {
     beat.stop();
     this.now = song?.strum ? parse(song.strum) : null;
     if (this.now) {
-      $('r-cells').innerHTML = this.now.cells.map((c, i) => `<i class="${c === 'U' ? 'up' : ''}">${c === '.' ? '<svg viewBox="0 0 24 30"></svg>' : '<svg viewBox="0 0 24 30"><path d="M12 3V26M4 18L12 27L20 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<small>${i % 2 ? 'y' : i / 2 + 1}</small></i>`).join('');
+      $('r-cells').innerHTML = this.now.cells.map((c, i) => `<i class="${c === 'U' ? 'up' : ''}">${c === '.' ? '<svg viewBox="0 0 24 30"></svg>' : '<svg viewBox="0 0 24 30"><path d="M12 3V26M4 18L12 27L20 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<small>${this.now.six ? i + 1 : i % 2 ? 'y' : i / 2 + 1}</small></i>`).join('');
       $('r-cells').setAttribute('aria-label', `Un compás: ${this.now.cells.map((c) => ({ D: 'abajo', U: 'arriba', '.': 'deja sonar' })[c]).join(', ')}`);
     }
   },

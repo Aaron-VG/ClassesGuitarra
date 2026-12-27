@@ -5,8 +5,8 @@
 // `sheet`: a page with the full words and chords, in the same shapes and capo. `about`: what the song says, in our own words.
 // `tip`: a chord in braces, like {Am}, is shown in the notation he has chosen.
 // `video`: a YouTube id, from the artist's own channel or the original broadcaster.
-// `strum`: one bar of strumming and its speed, explained in rhythm.js. For most of the songs under copyright it comes from
-//   the sheet; for the rest it is a common pattern that suits the song.
+// `strum`: one bar of strumming and its speed, explained in rhythm.js. Each one comes from a sheet, a lesson
+//   or the record itself: RITMOS.md says which. Do not make one up.
 // `capo`: the fret that puts these shapes in the key of the record.
 import { NAME } from './personal.js';
 
@@ -19,14 +19,14 @@ export const SONGS = [
     sections: [['Estrofa 1', 'D G Em C D G Em C D G Em C D G Em C D G Em C D G Em C D G Em C D Em G Em C D G Em C D G Em C D Em'], ['Solo', 'B Em A D'], ['Estrofa 2', 'G Em C D G Em C D G Em C D G Em C D G Em C D G Em C D G Em C D Em'], ['Final', 'G Em C D G']],
   },
   {
-    id: 'give-a-little-bit', video: 'SHN2PECP2wU', title: 'Give a Little Bit', by: 'Supertramp', look: 'blue rays', strum: 'D.DU.UDU 92',
+    id: 'give-a-little-bit', video: 'SHN2PECP2wU', title: 'Give a Little Bit', by: 'Supertramp', look: 'blue rays', strum: 'D.D.D.DU 180',
     sheet: 'https://tabs.ultimate-guitar.com/tab/supertramp/give-a-little-bit-chords-1012066',
     tip: 'Va casi toda con {D}, {A} y {G}. Lo nuevo son el {Bm} y el {F♯m}, con cejilla: practícalos antes en Acordes. En la hoja verás algún acorde con más adornos; aquí van los sencillos.',
     about: 'Da un poquito de tu cariño y te daré un poquito del mío: hay mucha gente sola que lo necesita.',
     sections: [['Intro', 'A D A D G A G A G D A D G A G A G'], ['Estrofa', 'D A D G A G A G D A D G A G A G Bm E G A'], ['Estrofa'], ['Puente', 'F♯m Bm F♯m Bm F♯m G C G A'], ['Solo de saxo', 'A A A'], ['Última estrofa', 'D A D G A G A G D A D G A G A G Bm E G C G A'], ['Estribillo', 'A D G A G D C G D G A G D C G D G A G D C G D G A G D C G D'], ['Final', 'C G D C G D C G Am G A D G A G D']],
   },
   {
-    id: 'pay-me-my-money-down', video: 'LM1aeZlzIGU', title: 'Pay Me My Money Down', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'red stripes', strum: 'D.DUD.DU 110',
+    id: 'pay-me-my-money-down', video: 'LM1aeZlzIGU', title: 'Pay Me My Money Down', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'red stripes', strum: 'D.DU.UDU 177 ~',
     tip: 'Una canción de estibadores con dos acordes. Tócala con ganas.',
     text: `
 # Estribillo
@@ -55,7 +55,7 @@ pay me my [G]money down. | págame mi dinero.
 `,
   },
   {
-    id: 'clementine', video: '0OiBQeHtAE8', title: 'Oh My Darling, Clementine', by: 'Tradicional. También la grabó Pete Seeger', look: 'blue dots', strum: 'D.D.DU 110',
+    id: 'clementine', video: '0OiBQeHtAE8', title: 'Oh My Darling, Clementine', by: 'Tradicional. También la grabó Pete Seeger', look: 'blue dots', strum: 'D.D.DU 100',
     tip: 'Solo dos acordes y tres tiempos por compás. Del Oeste, para empezar con buen pie.',
     text: `
 # Estrofa 1
@@ -96,8 +96,8 @@ so I [D]lost my Clemen[G]tine. | y así perdí a mi Clementine.
     sections: [['Intro', 'A A D D'], ['Estrofa 1', 'A A D D'], ['Estribillo', 'A A D D'], ['Estrofa 2', 'A A D D'], ['Estribillo'], ['Estrofa 3', 'A A D D'], ['Instrumental', 'A A D D'], ['Estrofa 4', 'A A D D'], ['Instrumental'], ['Estrofa 5', 'A A D D'], ['Estribillo'], ['Estribillo'], ['Final', 'A A D D A']],
   },
   {
-    id: 'jacobs-ladder', video: 'f6wZU5IaZSc', title: 'Jacob’s Ladder', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'ink rays', strum: 'D.D.D.D. 76',
-    tip: 'Muy lenta al principio. En el disco va subiendo de tono en cada vuelta; aquí te quedas en el mismo.',
+    id: 'jacobs-ladder', video: 'f6wZU5IaZSc', title: 'Jacob’s Ladder', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'ink rays', strum: 'D.DUD.DU 128 ~',
+    tip: 'En el disco va subiendo de tono en cada vuelta; aquí te quedas en el mismo.',
     text: `
 # Estrofa 1
 [G]We are climbing [C]Jacob’s [G]ladder, | Subimos la escalera de Jacob,
@@ -123,12 +123,12 @@ so I [D]lost my Clemen[G]tine. | y así perdí a mi Clementine.
 `,
   },
   {
-    id: 'cumpleanos-feliz', title: 'Cumpleaños feliz', by: `Para ${NAME}`, look: 'green checks', strum: 'D.D.DU 100',
+    id: 'cumpleanos-feliz', title: 'Cumpleaños feliz', by: `Para ${NAME}`, look: 'green checks', strum: 'D.DUDU 108',
     tip: 'Tres tiempos por compás, como un vals.',
     lines: ['Cumple[G]años fe[D]liz,', 'cumple[D]años fe[G]liz,', `te de[G]seamos, [C]${NAME},`, 'cumple[G]años [D]fe[G]liz.'],
   },
   {
-    id: 'the-saints', video: 'i6eKkirEcgE', title: 'When the Saints Go Marching In', by: 'Tradicional. Springsteen la grabó en directo en Dublín', look: 'red dots', strum: 'D.DUD.DU 100',
+    id: 'the-saints', video: 'i6eKkirEcgE', title: 'When the Saints Go Marching In', by: 'Tradicional. Springsteen la grabó en directo en Dublín', look: 'red dots', strum: 'D.D.DUDU 112',
     tip: 'Tres acordes. Él la toca muy lenta; tú, como te pida el cuerpo.',
     text: `
 # Estrofa 1
@@ -155,7 +155,7 @@ when the [G]trumpet [D]sounds its [G]call. | cuando suene la trompeta.
 `,
   },
   {
-    id: 'red-river-valley', video: 'TM54-ZRd-9k', title: 'Red River Valley', by: 'Tradicional. También la grabó Woody Guthrie', look: 'blue waves', strum: 'D.D.DUDU 96',
+    id: 'red-river-valley', video: 'TM54-ZRd-9k', title: 'Red River Valley', by: 'Tradicional. También la grabó Woody Guthrie', look: 'blue waves', strum: 'D.DUD.DU 122',
     tip: 'Una de vaqueros, tranquila, para tocar junto al fuego.',
     text: `
 # Estrofa 1
@@ -183,7 +183,7 @@ if you [D]only will love me a[G]gain. | si me vuelves a querer.
 `,
   },
   {
-    id: 'oh-susanna', video: 'bdQSGjHOp7Y', title: 'Oh! Susanna', by: 'Stephen Foster, 1848. También la grabó James Taylor', look: 'honey rays', strum: 'D.DUD.DU 112',
+    id: 'oh-susanna', video: 'bdQSGjHOp7Y', title: 'Oh! Susanna', by: 'Stephen Foster, 1848. También la grabó James Taylor', look: 'honey rays', strum: 'D.D.DUDU 120',
     tip: 'Alegre y saltarina. La letra es un disparate, así que cántala sin vergüenza.',
     text: `
 # Estrofa 1
@@ -213,7 +213,7 @@ Susanna, [D]don’t you [G]cry.” | Susanna, no llores».
 `,
   },
   {
-    id: 'down-by-the-riverside', video: 'tnpujEb8QbE', title: 'Down by the Riverside', by: 'Tradicional. También la grabó Sister Rosetta Tharpe', look: 'ink checks', strum: 'D.DUD.DU 110',
+    id: 'down-by-the-riverside', video: 'tnpujEb8QbE', title: 'Down by the Riverside', by: 'Tradicional. También la grabó Sister Rosetta Tharpe', look: 'ink checks', strum: 'D.DU.UDU 94',
     tip: 'Pide palmas. Marca fuerte los golpes 2 y 4.',
     text: `
 # Estrofa 1
@@ -252,7 +252,7 @@ and [D]study war no [G]more. | y no pensaré más en la guerra.
 `,
   },
   {
-    id: 'midnight-special', video: 'WmYb_Aoc6uA', title: 'Midnight Special', by: 'Tradicional. También la grabó la Creedence', look: 'green stripes', strum: 'D.DU.UDU 112',
+    id: 'midnight-special', video: 'WmYb_Aoc6uA', title: 'Midnight Special', by: 'Tradicional. También la grabó la Creedence', look: 'green stripes', strum: 'D.DUD.DU 124',
     tip: 'La cantaban los presos: el Midnight Special era un tren, y su luz traía suerte.',
     text: `
 # Estrofa 1
@@ -306,7 +306,7 @@ you’re Sugar Land [G]bound. | a que acabas en la cárcel de Sugar Land.
     sections: [['Estrofa', 'G C D G C G G C D G C D G C D G C G'], ['Estribillo', 'C D G C D G'], ['Armónica', 'C D G C C D G'], ['Estrofa'], ['Estribillo'], ['Armónica'], ['Estrofa'], ['Estribillo'], ['Armónica']],
   },
   {
-    id: 'jesse-james', video: 'Hn9hr0RbFCU', title: 'Jesse James', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', capo: 3, look: 'honey checks', strum: 'D.DUD.DU 110',
+    id: 'jesse-james', video: 'Hn9hr0RbFCU', title: 'Jesse James', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', capo: 3, look: 'honey checks', strum: 'DUDUDUDU 116',
     tip: 'Una de forajidos. El Mr. Howard de la letra es el propio Jesse, que vivía escondido con ese nombre.',
     text: `
 # Estrofa 1
@@ -350,7 +350,7 @@ could take Jesse [A]James when a[D]live. | capaz de coger vivo a Jesse James.
 `,
   },
   {
-    id: 'john-henry', video: 'bqxjHzff-Qo', title: 'John Henry', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', capo: 3, look: 'ink stripes', strum: 'D.DUDUDU 112',
+    id: 'john-henry', video: 'bqxjHzff-Qo', title: 'John Henry', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', capo: 3, look: 'ink stripes', strum: 'DUDUDUDU 109',
     tip: 'Un obrero del ferrocarril reta a una máquina de vapor. Rasguea seco, como martillazos.',
     text: `
 # Estrofa 1
@@ -432,7 +432,7 @@ than [Em]when we [D]first be[G]gun. | que cuando empezamos.
 `,
   },
   {
-    id: 'this-little-light-of-mine', video: 'R0qAYq1GVec', title: 'This Little Light of Mine', by: 'Tradicional. Springsteen la grabó en directo en Dublín', look: 'honey stripes', strum: 'D.DUD.DU 100',
+    id: 'this-little-light-of-mine', video: 'R0qAYq1GVec', title: 'This Little Light of Mine', by: 'Tradicional. Springsteen la grabó en directo en Dublín', look: 'honey stripes', strum: 'D.DU.UDU 120 ~',
     tip: 'Una sola estrofa que va cambiando. El {Em} sale solo una vez por vuelta.',
     text: `
 # Estrofa 1
@@ -463,7 +463,7 @@ let it [G]shine, let it [D]shine, let it [G]shine. | que brille, que brille, que
 `,
   },
   {
-    id: 'shenandoah', video: 'fKI5_IRVeDM', title: 'Shenandoah', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'ink dots', strum: 'D.D.D.D. 72',
+    id: 'shenandoah', video: 'fKI5_IRVeDM', title: 'Shenandoah', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'ink dots', strum: 'D.DUD.DU 68',
     tip: 'Lenta y con mucho aire. Deja sonar cada acorde hasta el siguiente.',
     text: `
 # Estrofa 1
@@ -507,7 +507,7 @@ a[G]cross the [D]wide Mis[G]souri. | al otro lado del ancho Misuri.
     sections: [['Intro', 'G G Em Em C D G G'], ['Estrofa 1', 'G G Em Em C D G G G G Em Em C D G G'], ['Estribillo', 'G G Em Em C D G G'], ['Estrofa 2', 'G G Em Em C D G G G G Em Em C D G G'], ['Estribillo'], ['Solo', 'G G Em Em C D G G G G Em Em C D G G'], ['Estribillo'], ['Estribillo']],
   },
   {
-    id: 'im-on-fire', video: 'lrpXArn3hII', title: 'I’m on Fire', by: 'Bruce Springsteen', look: 'blue stripes', strum: 'D.DUDUDU 89',
+    id: 'im-on-fire', video: 'lrpXArn3hII', title: 'I’m on Fire', by: 'Bruce Springsteen', look: 'blue stripes', strum: 'D.DU.UDU 89',
     sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/im-on-fire-chords-703641',
     tip: 'Suave y sin prisa, casi en voz baja. Mejor con los dedos que con púa. El disco lleva la cejilla en el traste 9, así que aquí suena más grave.',
     about: 'Un deseo que no le deja dormir. Se despierta de noche empapado en sudor y solo ella puede apagar ese fuego.',
@@ -521,7 +521,7 @@ a[G]cross the [D]wide Mis[G]souri. | al otro lado del ancho Misuri.
     sections: [['Intro', 'Em D Em'], ['Armónica', 'Em C D G Em C D G Em C D G Em D Em'], ['Estrofa 1', 'Em C D G Em C D G Em C D G Em G C G Em G C G'], ['Armónica'], ['Estrofa 2', 'Em C D G Em C D G Em C D G Em G C G Em G C G'], ['Solo de armónica', 'Em C D G Em C D G Em C D G'], ['Final', 'Em D Em Em D Em Em D Em Em G C G']],
   },
   {
-    id: 'we-shall-overcome', video: 'KmLf6I6LMCI', title: 'We Shall Overcome', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'ink waves', strum: 'D.D.D.DU 72',
+    id: 'we-shall-overcome', video: 'KmLf6I6LMCI', title: 'We Shall Overcome', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'ink waves', strum: 'D.D.D.D. 104',
     tip: 'Lenta y solemne. Los cambios caen juntos, así que respira entre frase y frase.',
     text: `
 # Estrofa 1
@@ -554,7 +554,7 @@ we shall [C]live in [Em]peace some[D]day. | Viviremos en paz algún día.
     sections: [['Estrofa 1', 'Em G C G Em G C G Em G C G Em G C G Em G C G Em G C G Em G C G Em G C D'], ['Estribillo', 'Em G C G Em G D Em Em G C G Em G C G'], ['Instrumental', 'Em G C G Em G C G'], ['Estrofa 2', 'Em G C G Em G C G Em G C G Em G C D'], ['Estribillo'], ['Instrumental 2', 'Em G C G Em G C G Em G C G Em G C D'], ['Puente', 'D C Em C D Em C Em C G C G C G C G C G D C'], ['Estrofa 3', 'Em G C G Em G C G Em G C G Em G C G'], ['Estribillo']],
   },
   {
-    id: 'o-mary-dont-you-weep', video: 'tebjshm7f_I', title: 'O Mary, Don’t You Weep', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'red stripes', strum: 'D.DUD.DU 110',
+    id: 'o-mary-dont-you-weep', video: 'tebjshm7f_I', title: 'O Mary, Don’t You Weep', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'red stripes', strum: 'D.DU.UDU 136 ~',
     tip: 'Muy buena para practicar el cambio de {Am} a {E}, que sale en mil canciones.',
     text: `
 # Estrofa 1
@@ -637,7 +637,7 @@ no more water, but [Am]fire next time. | no habrá más agua; la próxima vez, f
     sections: [['Intro', 'C Am F C G'], ['Estrofa', 'C Am F C G C Am F C G'], ['Estribillo', 'C Am F C G'], ['Estrofa'], ['Estribillo'], ['Estrofa'], ['Estribillo'], ['Estribillo'], ['Final', 'C Am F C G C']],
   },
   {
-    id: 'rising-sun', video: 'yxrz00XSOAo', title: 'House of the Rising Sun', by: 'Tradicional', look: 'ink checks', strum: 'D.DUDU 117',
+    id: 'rising-sun', video: 'yxrz00XSOAo', title: 'House of the Rising Sun', by: 'Tradicional', look: 'ink checks', strum: 'D..D.. 117 6/8',
     tip: 'Lo difícil es el {F}. Si se te resiste, practícalo en Acordes.',
     text: `
 # Estrofa 1
@@ -677,7 +677,7 @@ to [Am]wear that [E]ball and [Am]chain. | a llevar los grilletes.
   },
   {
     // Shown as a mystery sleeve until he finishes any song. The words are the family's; the chords were worked out from a home recording.
-    id: 'el-campeon', secret: true, title: 'Chico es un campeón', by: `La cantaba ${NAME}`, look: 'red waves',
+    id: 'el-campeon', secret: true, title: 'Chico es un campeón', by: `La cantaba ${NAME}`, look: 'red waves', strum: 'D.D.D.D. 119',
     tip: 'Los acordes están sacados de oído. El que se la sabe de verdad eres tú.',
     lines: ['[Am]Chico es un [E]campeón,', 'un [C]día un tigre ma[Am]tó.', 'Y [C]todo el mundo [E]dice:', '[Am]chico es un [E]campeón,', 'un [Am]día un [E]tigre ma[Am]tó.'],
   },

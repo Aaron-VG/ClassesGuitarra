@@ -160,11 +160,11 @@ test('counts each strum once, although ringing strings swell on their own', () =
 
 test('every rhythm is a whole bar that starts with a down stroke, and swing only delays the second half of a beat', () => {
   for (const s of SONGS) {
-    if (s.secret) continue;
-    assert.match(s.strum, /^D[DU.]+ \d+( ~)?$/, s.id);
-    const { cells, bpm } = parse(s.strum);
+    assert.match(s.strum, /^D[DU.]+ \d+( ~| 6\/8)?$/, s.id);
+    const { cells, bpm, six } = parse(s.strum);
     assert.ok([6, 8].includes(cells.length) && bpm >= 60 && bpm <= 210, s.id);
-    cells.forEach((c, i) => assert.notEqual(c, i % 2 ? 'D' : 'U', `${s.id}: down on the beat, up between beats`));
+    if (six) assert.equal(cells.length, 6, s.id);
+    else cells.forEach((c, i) => assert.notEqual(c, i % 2 ? 'D' : 'U', `${s.id}: down on the beat, up between beats`));
   }
   const at = (strum) => [0, 1, 2, 8].map((i) => +timeOf(parse(strum), i).toFixed(3));
   assert.deepEqual(at('D.DU.UDU 120'), [0, 0.25, 0.5, 2]);

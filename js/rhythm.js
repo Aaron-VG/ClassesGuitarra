@@ -1,9 +1,10 @@
 // The strumming pattern of a song: what to draw, and a player that keeps time.
 // `strum` in songs.js is 'D.DU.UDU 117': one bar, two places per beat (D down, U up, . let it ring), and beats
-// per minute. A ~ at the end means swing: the second half of each beat comes late.
+// per minute. A ~ at the end means swing: the second half of each beat comes late. 6/8 at the end: the six places are
+// counted 1 to 6 and can all be down strokes; the speed is still that of two places.
 export function parse(strum) {
-  const [cells, bpm, swing] = strum.split(' ');
-  return { cells: [...cells], bpm: +bpm, swing: swing === '~' };
+  const [cells, bpm, feel] = strum.split(' ');
+  return { cells: [...cells], bpm: +bpm, swing: feel === '~', six: feel === '6/8' };
 }
 // Seconds from the start of a bar to place i, which may be in a later bar
 export const timeOf = ({ bpm, swing }, i) => ((i >> 1) + (i % 2 ? (swing ? 2 / 3 : 1 / 2) : 0)) * (60 / bpm);

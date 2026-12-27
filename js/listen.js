@@ -101,7 +101,11 @@ export class Listener extends EventTarget {
     this.#analyser.getFloatTimeDomainData(buf);
     const level = rms(buf, SIZE - 1024);
     this.#emit('level', level);
-    if (!demo && this.#onsets.hears(buf, level, now)) { this.#onset = now; this.#heard = false; }
+    if (!demo && this.#onsets.hears(buf, level, now)) {
+      // Quick strumming: the next strum is here before the last one was named. Name it now; the new one is still too faint to matter
+      if (!this.#heard && this.mode === 'chord') this.#emit('chord', nameChord(chroma(buf, sr)));
+      this.#onset = now; this.#heard = false;
+    }
     if (this.mode === 'tuner') {
       const p = level > 0.003 && pitch(buf.slice(SIZE - 4096), sr);
       if (p && p.clarity > 0.9) this.#emit('pitch', p);
