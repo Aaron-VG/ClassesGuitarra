@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es-ES">
 <head>
 <meta charset="utf-8">
-<title>Paco’s guitar course</title>
-<meta name="claude:search" content="Paco’s personal guitar course, a learn-guitar website made as a birthday present. A gift-wrapped guitar opens when a chord is strummed; inside are a songbook of Springsteen and folk songs that waits for each chord, a chord workshop that finds the wrong finger, and a daily practice with a tuner and one-minute chord changes. Bold flat colours like old record sleeves. Listens through the microphone, or plays demo chords.">
+<title>El curso de guitarra de Paco</title>
+<meta name="claude:search" content="El curso de guitarra de Paco: una web para aprender a tocar, hecha como regalo de cumpleaños. Una guitarra envuelta con un lazo se abre al tocar un acorde. Dentro hay canciones de Springsteen y tradicionales que esperan a cada acorde, un taller que encuentra el dedo que falla y una práctica diaria con afinador y cambios de acorde en un minuto. Colores planos, como las fundas de discos antiguos. Escucha por el micrófono o toca ejemplos.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap">
@@ -11,13 +11,13 @@
 </head>
 <body data-tab="present">
 <header>
-  <a id="brand" href="#songs">Paco’s guitar course</a>
-  <nav class="scroll" aria-label="Main">
-    <a href="#songs" data-tab="songbook">Songs</a><a href="#chords" data-tab="workshop">Chords</a><a href="#every-day" data-tab="daily">Ten minutes a day</a>
+  <a id="brand" href="#canciones">El curso de guitarra de Paco</a>
+  <nav class="scroll" aria-label="Principal">
+    <a href="#canciones" data-tab="songbook">Canciones</a><a href="#acordes" data-tab="workshop">Acordes</a><a href="#cada-dia" data-tab="daily">Diez minutos al día</a>
   </nav>
   <div class="tools">
-    <button id="names" aria-pressed="false" title="Switch chord names">C D E</button>
-    <button id="mic" aria-pressed="false"><i id="meter"></i><span>Turn on microphone</span></button>
+    <button id="names" aria-pressed="false" title="Cambiar el nombre de los acordes">Do Re Mi</button>
+    <button id="mic" aria-pressed="false"><i id="meter"></i><span>Activar micrófono</span></button>
   </div>
 </header>
 <p id="notice" role="status" hidden></p>
@@ -26,28 +26,29 @@
 <section id="s-present">
   <div class="top">
     <div>
-      <h1 id="p-title">Paco, strum any chord to open your present</h1>
-      <p id="p-text" role="status">Turn on the microphone, pick up your guitar and play. The bow is listening.</p>
+      <h1 id="p-title">Paco, toca un acorde para abrir tu regalo</h1>
+      <p id="p-text" role="status">Activa el micrófono, coge la guitarra y toca. El lazo te está escuchando.</p>
     </div>
-    <div class="row"><button class="main" id="p-demo">Strum it for me</button><button id="p-wrap" hidden>Wrap it again</button><a class="btn main" id="p-go" href="#songs" hidden>Choose a song</a></div>
+    <div class="row"><button class="main" id="p-demo">Abrirlo sin guitarra</button><button id="p-wrap" hidden>Volver a envolverlo</button><a class="btn main" id="p-go" href="#canciones" hidden>Elegir una canción</a></div>
   </div>
-  <svg id="guitar" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="A guitar wrapped with a big ribbon bow"></svg>
+  <svg id="guitar" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Una guitarra envuelta con un gran lazo"></svg>
 </section>
 
 <section id="s-songbook" hidden>
   <div class="wrap" id="b-list"></div>
   <div class="wrap book" id="b-song" hidden>
     <div class="sheet">
-      <a class="btn" id="b-back" href="#songs">All songs</a>
+      <a class="btn" id="b-back" href="#canciones">Todas las canciones</a>
       <h1 id="b-title"></h1>
       <p id="b-from"></p>
-      <button id="b-capo" aria-pressed="false"></button>
+      <div id="b-about"></div>
+      <div class="row" id="b-opts"><button id="b-capo" aria-pressed="false"></button><button id="b-es" aria-pressed="false">Ver traducción</button></div>
       <div id="b-lyrics"></div>
     </div>
     <aside>
       <div id="b-now"></div>
       <p class="say" id="b-say" role="status"></p>
-      <div class="row"><button class="main" id="b-fix" hidden></button><button class="main" id="b-demo">Play this one for me</button><button id="b-again">Start again</button><a class="btn" id="b-next" href="#songs" hidden>Another song</a></div>
+      <div class="row"><button class="main" id="b-fix" hidden></button><button class="main" id="b-demo">Escuchar este acorde</button><button id="b-again">Empezar de nuevo</button><a class="btn" id="b-next" href="#canciones" hidden>Otra canción</a></div>
       <p id="b-tip"></p>
     </aside>
   </div>
@@ -61,8 +62,8 @@
     <div id="w-board"></div>
     <div class="row">
       <button class="main" id="w-mode"></button>
-      <button id="w-right">Demo: play it right</button>
-      <button id="w-wrong">Demo: lift a finger</button>
+      <button id="w-right">Escuchar cómo suena</button>
+      <button id="w-wrong">Escuchar un fallo</button>
     </div>
   </div>
 </section>
@@ -70,11 +71,11 @@
 <section id="s-daily" hidden>
   <div class="wrap day">
     <div>
-      <h1>Paco’s ten minutes</h1>
+      <h1>Los diez minutos de Paco</h1>
       <ol id="d-steps">
-        <li><button id="d-tune" aria-pressed="false"><b>Tune up</b><span>2 min</span></button></li>
-        <li><button id="d-change" aria-pressed="true"><b>One-minute changes</b><span>3 min</span></button></li>
-        <li><a href="#songs"><b>Play a song</b><span>5 min</span></a></li>
+        <li><button id="d-tune" aria-pressed="false"><b>Afinar</b><span>2 min</span></button></li>
+        <li><button id="d-change" aria-pressed="true"><b>Cambios en un minuto</b><span>3 min</span></button></li>
+        <li><a href="#canciones"><b>Tocar una canción</b><span>5 min</span></a></li>
       </ol>
       <div id="d-week"></div>
     </div>
@@ -82,7 +83,7 @@
   </div>
 </section>
 </main>
-<footer><p>The microphone is only used to hear the guitar. Nothing is recorded or sent anywhere. <a href="#present" id="f-present">See the present again</a></p></footer>
+<footer><p>El micrófono solo sirve para escuchar la guitarra. No se graba ni se envía nada. <a href="#regalo" id="f-present">Volver a ver el regalo</a></p></footer>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

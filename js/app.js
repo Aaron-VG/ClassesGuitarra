@@ -7,9 +7,10 @@ import { dayKey, progress, save } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const ear = new Listener();
-let solfege = false, tab = 'present';
+let solfege = true, tab = 'present';
 const cn = (id) => chordName(id, solfege);
-const ordinal = ['thickest', '5th', '4th', '3rd', '2nd', 'thinnest'];
+const ordinal = ['sexta', 'quinta', 'cuarta', 'tercera', 'segunda', 'primera'];
+const wide = (s) => `la ${ordinal[s]} cuerda (${s === 0 ? 'la más gruesa' : s === 5 ? 'la más fina' : solfege ? noteName(OPEN[s], true).toLowerCase() : noteName(OPEN[s], false)})`;
 
 /* ---------- drawings ---------- */
 
@@ -22,7 +23,7 @@ function chordBox(id) {
     if (f > 0) g += `<circle cx="${x(s)}" cy="${y(f) - 13}" r="9.5" fill="#fff" stroke="#2a1520" stroke-width="1.5"/><text x="${x(s)}" y="${y(f) - 8.5}" font-size="13" text-anchor="middle" fill="#2a1520">${fingers[s]}</text>`;
     else g += `<text x="${x(s)}" y="15" font-size="14" text-anchor="middle" fill="currentColor">${f ? '×' : '○'}</text>`;
   });
-  return `<svg viewBox="0 0 122 134" role="img" aria-label="Finger positions for ${cn(id)}">${g}</svg>`;
+  return `<svg viewBox="0 0 122 134" role="img" aria-label="Posición de los dedos para ${cn(id)}">${g}</svg>`;
 }
 
 // marks: per string 'ok' | 'bad' | null; now: string being checked, or -1
@@ -41,7 +42,7 @@ function fretboard(id, marks, now) {
     g += `<text x="${cx}" y="${cy + 8}" font-size="25" text-anchor="middle" fill="${m && f >= 0 ? '#fff' : dark}">${label}</text>`;
     g += `<text x="15" y="${cy + 8}" font-size="24" text-anchor="middle" fill="currentColor">${noteName(OPEN[s], solfege)}</text>`;
   });
-  return `<svg viewBox="0 0 740 310" role="img" aria-label="Fretboard showing ${cn(id)}. Thinnest string at the top.">${g}</svg>`;
+  return `<svg viewBox="0 0 740 310" role="img" aria-label="Mástil con el acorde de ${cn(id)}. La cuerda más fina, arriba.">${g}</svg>`;
 }
 
 /* ---------- 1. the present ---------- */
@@ -74,7 +75,7 @@ const present = {
       const r = $('hit').getBoundingClientRect(), s = Math.max(0, Math.min(5, Math.round(((e.clientY - r.top) / r.height) * 6 - 0.5)));
       ear.play([OPEN[s]]);
       this.amp[s] = 9;
-      if (!this.opened) $('p-text').textContent = 'That was one string. It takes a whole chord to undo this bow.';
+      if (!this.opened) $('p-text').textContent = 'Eso ha sido una sola cuerda. Para deshacer el lazo hace falta un acorde entero.';
     });
     this.wiggle();
   },
@@ -91,7 +92,7 @@ const present = {
   chord(ev) {
     this.amp = this.amp.map(() => 11);
     if (this.opened) return;
-    if (!ev.id) { $('p-text').textContent = ev.why === 'single' ? 'That was one string. It takes a whole chord to undo this bow.' : 'I heard something, but not a clear chord. Try again and let it ring.'; return; }
+    if (!ev.id) { $('p-text').textContent = ev.why === 'single' ? 'Eso ha sido una sola cuerda. Para deshacer el lazo hace falta un acorde entero.' : 'He oído algo, pero no un acorde claro. Prueba otra vez y déjalo sonar.'; return; }
     this.set(true, ev.id);
   },
   set(open, id) {
@@ -99,8 +100,8 @@ const present = {
     if (open) { progress.opened = true; save(); }
     document.body.classList.toggle('wrapped', !open);
     $('guitar').classList.toggle('open', open);
-    $('p-title').textContent = open ? `Per molts anys, ${NAME}!` : `${NAME}, strum any chord to open your present`;
-    $('p-text').textContent = open ? `That ${cn(id)} opened it. ${MESSAGE}` : 'Turn on the microphone, pick up your guitar and play. The bow is listening.';
+    $('p-title').textContent = open ? `¡Feliz cumpleaños, ${NAME}!` : `${NAME}, toca un acorde para abrir tu regalo`;
+    $('p-text').textContent = open ? `Lo has abierto con un ${cn(id)}. ${MESSAGE}` : 'Activa el micrófono, coge la guitarra y toca. El lazo te está escuchando.';
     $('p-demo').hidden = open; $('p-wrap').hidden = $('p-go').hidden = !open;
   },
 };
@@ -121,7 +122,7 @@ const songbook = {
     this.pos = 0; this.times = []; this.last = 0; this.misses = 0; this.helped = false; this.worst = null;
     this.rows = rowsOf(this.song);
     this.order = this.rows.flatMap((r) => r.cells ?? []).filter((c) => c.chord);
-    this.say = 'Play the first chord when you are ready. No hurry: the song waits.';
+    this.say = 'Toca el primer acorde cuando quieras. Sin prisa: la canción te espera.';
     this.draw();
   },
   draw() {
@@ -129,33 +130,37 @@ const songbook = {
     if (this.song) this.drawSong(); else this.drawList();
   },
   drawList() {
-    $('b-list').innerHTML = `<h1>What shall we play, ${NAME}?</h1>${GROUPS.map((g, i) => `<div><h2>${g}</h2><div class="sleeves">${SONGS.filter((s) => s.group === i).map((s) => {
+    $('b-list').innerHTML = `<h1>¿Qué tocamos hoy, ${NAME}?</h1>${GROUPS.map((g, i) => `<div><h2>${g}</h2><div class="sleeves">${SONGS.filter((s) => s.group === i).map((s) => {
       const n = progress.songs[s.id] || 0;
-      return `<a href="#song-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span><span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${n ? `Played ${n === 1 ? 'once' : `${n} times`}` : 'Not played yet'}</span></a>`;
+      return `<a href="#cancion-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span><span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${n ? `Tocada ${n === 1 ? 'una vez' : `${n} veces`}` : 'Sin tocar todavía'}</span></a>`;
     }).join('')}</div></div>`).join('')}`;
   },
   drawSong() {
     const song = this.song, cur = this.order[this.pos], next = this.order[this.pos + 1];
-    $('b-title').textContent = song.title; $('b-from').textContent = song.by; $('b-tip').textContent = song.tip;
+    $('b-title').textContent = song.title; $('b-from').textContent = song.by; $('b-tip').textContent = song.tip.replace(/\{(\w+)\}/g, (_, c) => cn(c));
     let n = 0;
     $('b-lyrics').innerHTML = this.rows.map((r) => (r.label ? `<h2>${r.label}</h2>` : `<p class="${r.chart ? 'chart' : ''}">${r.cells.map((c) => {
       const k = c.chord ? n++ : n, cls = k < this.pos ? 'done' : c.chord && k === this.pos ? 'now' : '';
       return `<span class="seg ${cls}"><b>${c.chord ? cn(c.chord) : ''}</b>${r.chart ? '' : `<span>${c.text}</span>`}</span>`;
-    }).join('')}</p>`)).join('');
+    }).join('')}</p>${r.es && progress.es ? `<p class="es">${r.es}</p>` : ''}`)).join('');
+    $('b-es').hidden = !song.es;
+    $('b-es').setAttribute('aria-pressed', progress.es);
+    $('b-about').hidden = !song.about;
+    if (song.about) $('b-about').innerHTML = `<p>${song.about}</p><a href="https://www.google.com/search?q=${encodeURIComponent(`${song.title} ${song.by} letra traducida al español`)}" target="_blank" rel="noopener">Buscar la letra y la traducción</a>`;
     if (r768()) $('b-lyrics').querySelector('.now')?.scrollIntoView({ block: 'center' });
     $('b-now').innerHTML = cur
-      ? `${chordBox(cur.chord)}<div><strong>${cn(cur.chord)}</strong>${next ? `then ${cn(next.chord)}` : 'last one'}</div>`
+      ? `${chordBox(cur.chord)}<div><strong>${cn(cur.chord)}</strong>${next ? `y luego ${cn(next.chord)}` : 'el último'}</div>`
       : `<strong style="grid-column:1/-1">Bravo, ${NAME}!</strong>`;
     const w = this.worst;
-    $('b-say').textContent = cur ? this.say : `${this.ending}${w ? ` The slowest change was ${cn(w.from)} to ${cn(w.to)}, ${(w.ms / 1000).toFixed(1)} seconds.` : ''}`;
+    $('b-say').textContent = cur ? this.say : `${this.ending}${w ? ` El cambio más lento ha sido de ${cn(w.from)} a ${cn(w.to)}: ${(w.ms / 1000).toFixed(1).replace('.', ',')} segundos.` : ''}`;
     $('b-demo').hidden = !cur && !w;
-    $('b-demo').textContent = cur ? 'Play this one for me' : 'Practise that change';
+    $('b-demo').textContent = cur ? 'Escuchar este acorde' : 'Practicar ese cambio';
     $('b-demo').classList.toggle('main', this.misses < 3);
     $('b-next').hidden = !!cur;
     $('b-fix').hidden = !cur || this.misses < 3;
-    if (cur) $('b-fix').textContent = `Help me with ${cn(cur.chord)}`;
+    if (cur) $('b-fix').textContent = `Ayúdame con ${cn(cur.chord)}`;
     $('b-capo').hidden = !song.capo;
-    $('b-capo').textContent = `Match the record: capo on fret ${song.capo}`;
+    if (song.capo) $('b-capo').textContent = `Como en el disco: cejilla en el traste ${song.capo}`;
     $('b-capo').setAttribute('aria-pressed', this.capo);
   },
   chord(ev) {
@@ -183,8 +188,9 @@ const songbook = {
 };
 const r768 = () => innerWidth <= 760;
 $('b-again').onclick = () => songbook.restart();
-$('b-capo').onclick = () => { songbook.capo = !songbook.capo; songbook.say = songbook.capo ? `Put the capo on fret ${songbook.song.capo}. Same finger shapes, and now it matches the record.` : 'No capo. Same shapes, a little lower than the record.'; songbook.draw(); };
-$('b-fix').onclick = () => { workshop.back = songbook.song; workshop.load(songbook.order[songbook.pos].chord); location.hash = 'chords'; };
+$('b-capo').onclick = () => { songbook.capo = !songbook.capo; songbook.say = songbook.capo ? `Pon la cejilla en el traste ${songbook.song.capo}. Los dedos van igual y ahora suena en el tono del disco.` : 'Sin cejilla. Los dedos van igual, pero suena un poco más grave que el disco.'; songbook.draw(); };
+$('b-es').onclick = () => { progress.es = !progress.es; save(); songbook.draw(); };
+$('b-fix').onclick = () => { workshop.back = songbook.song; workshop.load(songbook.order[songbook.pos].chord); location.hash = 'acordes'; };
 $('b-demo').onclick = () => {
   const cur = songbook.order[songbook.pos];
   if (cur) {
@@ -192,13 +198,13 @@ $('b-demo').onclick = () => {
     return ear.play(notesOf(CHORDS[cur.chord].frets).map((n) => (n == null ? n : n + songbook.fret)));
   }
   daily.stop(); daily.panel = 'change'; daily.use([songbook.worst.from, songbook.worst.to]);
-  location.hash = 'every-day';
+  location.hash = 'cada-dia';
 };
 
 function complain(ev, want) {
-  if (ev.why === 'single') return `I only heard one string. Strum the whole ${cn(want)}.`;
-  if (!ev.id) return `I couldn’t make that out. Let the ${cn(want)} ring a little longer.`;
-  return `That sounded like ${cn(ev.id)}. Here we need ${cn(want)}.`;
+  if (ev.why === 'single') return `Solo he oído una cuerda. Toca el ${cn(want)} entero.`;
+  if (!ev.id) return `No lo he pillado bien. Deja sonar el ${cn(want)} un poco más.`;
+  return `Eso ha sonado a ${cn(ev.id)}. Aquí toca ${cn(want)}.`;
 }
 
 /* ---------- 3. chord workshop ---------- */
@@ -209,17 +215,17 @@ const workshop = {
   load(id = this.id, checking = false) {
     this.id = id; this.checking = checking; this.marks = Array(6).fill(null);
     this.at = checking ? CHORDS[id].frets.findIndex((f) => f >= 0) : -1;
-    this.say = checking ? `Hold the ${cn(id)} and pluck one string at a time. Start with ${this.string()}.` : 'Place your fingers and strum once. Let it ring.';
+    this.say = checking ? `Mantén puesto el ${cn(id)} y toca las cuerdas de una en una. Empieza por ${this.string()}.` : 'Coloca los dedos, rasguea una vez y deja que suene.';
     ear.mode = this.mode; ear.hush(); this.draw();
   },
-  string(s = this.at) { return `the ${ordinal[s]} string${s === 0 || s === 5 ? '' : ` (${noteName(OPEN[s], solfege)})`}`; },
+  string(s = this.at) { return wide(s); },
   draw() {
     $('w-chords').innerHTML = Object.keys(CHORDS).map((c) => `<button data-c="${c}" aria-pressed="${c === this.id}">${cn(c)}</button>`).join('');
     $('w-back').hidden = !this.back;
-    if (this.back) { $('w-back').href = '#song-' + this.back.id; $('w-back').textContent = `Back to ${this.back.title}`; }
+    if (this.back) { $('w-back').href = '#cancion-' + this.back.id; $('w-back').textContent = `Volver a ${this.back.title}`; }
     $('w-title').textContent = cn(this.id); $('w-say').textContent = this.say;
     $('w-board').innerHTML = fretboard(this.id, this.marks, this.at);
-    $('w-mode').textContent = this.checking ? 'Back to strumming' : 'Check string by string';
+    $('w-mode').textContent = this.checking ? 'Volver a rasguear' : 'Comprobar cuerda a cuerda';
   },
   chord(ev) {
     const { frets, fingers } = CHORDS[this.id];
@@ -229,13 +235,13 @@ const workshop = {
     const skip = w && w.string >= 0 && frets[w.string] < 0;
     const ok = ev.id === this.id && (!w || skip || w.string < 0); // never criticise without knowing which finger
     this.marks = frets.map((f, s) => (ok && f >= 0 ? 'ok' : w?.string === s && !skip ? 'bad' : null));
-    if (ok) this.say = `${line('clean', { chord: cn(this.id) })}${skip ? ` Tip: leave out ${this.string(w.string)}.` : ''}`;
+    if (ok) this.say = `${line('clean', { chord: cn(this.id) })}${skip ? ` Un truco: no toques ${this.string(w.string)}.` : ''}`;
     else if (w?.string >= 0 && !skip) {
       const f = frets[w.string];
-      this.say = `Nearly ${cn(this.id)}. ${f === 0 ? `Something is pressing ${this.string(w.string)}; it should ring open.`
-        : w.fret === 0 ? `It sounds like ${this.string(w.string)} rang open. Press it with finger ${fingers[w.string]} at fret ${f}.`
-        : `Finger ${fingers[w.string]} seems to be on fret ${w.fret}; it belongs on fret ${f}.`}`;
-    } else this.say = `${complain(ev, this.id)} Check it string by string to find out why.`;
+      this.say = `Casi es ${cn(this.id)}. ${f === 0 ? `Algún dedo está pisando ${this.string(w.string)}, que tiene que sonar al aire.`
+        : w.fret === 0 ? `Parece que ${this.string(w.string)} ha sonado al aire. Písala con el dedo ${fingers[w.string]} en el traste ${f}.`
+        : `Parece que tienes el dedo ${fingers[w.string]} en el traste ${w.fret}, y va en el ${f}.`}`;
+    } else this.say = `${complain(ev, this.id)} Compruébalo cuerda a cuerda para ver qué falla.`;
     this.draw();
   },
   note(p) {
@@ -245,14 +251,14 @@ const workshop = {
     if (heard === f) {
       this.marks[s] = 'ok';
       this.at = s < 5 ? s + 1 : -1;
-      this.say = this.at < 0 ? `Every string rings. That is a clean ${cn(this.id)}! Now strum it.` : `Good. Now ${this.string()}.`;
+      this.say = this.at < 0 ? `Suenan todas las cuerdas. ¡Un ${cn(this.id)} bien limpio! Ahora rasguéalo.` : `Bien. Ahora, ${this.string()}.`;
     } else {
       if (heard === null || (heard >= 0 && heard < 6)) this.marks[s] = 'bad';
-      this.say = heard === null ? (f ? `${cap(this.string())} is muffled. Press finger ${finger} harder, right behind the metal fret.` : `${cap(this.string())} is muffled. Another finger is probably leaning on it.`)
-        : heard < 0 || heard > 5 ? `That sounded like a different string. We are on ${this.string()}.`
-        : heard === 0 ? `${cap(this.string())} rang open. Press it with finger ${finger} at fret ${f}.`
-        : f === 0 ? `I heard fret ${heard}. ${cap(this.string())} should ring open here.`
-        : `I heard fret ${heard}. Finger ${finger} belongs at fret ${f} of ${this.string()}.`;
+      this.say = heard === null ? (f ? `${cap(this.string())} suena apagada. Aprieta más el dedo ${finger}, bien pegado al traste.` : `${cap(this.string())} suena apagada. Seguramente la está rozando otro dedo.`)
+        : heard < 0 || heard > 5 ? `Esa parece otra cuerda. Vamos por ${this.string()}.`
+        : heard === 0 ? `${cap(this.string())} ha sonado al aire. Písala con el dedo ${finger} en el traste ${f}.`
+        : f === 0 ? `He oído el traste ${heard}. Aquí ${this.string()} tiene que sonar al aire.`
+        : `He oído el traste ${heard}. El dedo ${finger} va en el traste ${f} de ${this.string()}.`;
     }
     this.draw();
   },
@@ -280,7 +286,7 @@ const daily = {
   week() {
     return [6, 5, 4, 3, 2, 1, 0].map((ago) => {
       const d = new Date(); d.setDate(d.getDate() - ago);
-      return [ago ? d.toLocaleDateString('en', { weekday: 'short' }) : 'Today', progress.days[dayKey(d)] || 0];
+      return [ago ? d.toLocaleDateString('es-ES', { weekday: 'short' }) : 'hoy', progress.days[dayKey(d)] || 0];
     });
   },
   get mode() { return this.panel === 'tune' ? 'tuner' : 'chord'; },
@@ -288,22 +294,22 @@ const daily = {
     $('d-tune').setAttribute('aria-pressed', this.panel === 'tune');
     $('d-change').setAttribute('aria-pressed', this.panel === 'change');
 const week = this.week(), top = Math.max(20, ...week.map((d) => d[1]));
-    $('d-week').innerHTML = `<h2>Best minute, day by day</h2>${week.some((d) => d[1]) ? '' : 'Your first minute will show up here.'}<div class="bars">${week.map(([d, v]) => `<div class="${d === 'Today' ? 'today' : ''}">${v || '–'}<i style="height:${(v / top) * 64}px"></i>${d}</div>`).join('')}</div>`;
+    $('d-week').innerHTML = `<h2>Tu mejor minuto de cada día</h2>${week.some((d) => d[1]) ? '' : 'Aquí saldrá tu primer minuto.'}<div class="bars">${week.map(([d, v]) => `<div class="${d === 'hoy' ? 'today' : ''}">${v || '–'}<i style="height:${(v / top) * 64}px"></i>${d}</div>`).join('')}</div>`;
     if (this.panel === 'tune') {
       $('d-panel').innerHTML = `<div class="count"><strong id="t-note" style="font-size:clamp(70px,11vw,120px)">–</strong><span id="t-cents"></span></div><div class="gauge"><i id="t-pin"></i></div>
-        <p class="say" id="t-say" role="status">Pluck any string. I will work out which one it is.</p>
-        <div class="strings">${OPEN.map((m, s) => `<button data-s="${s}" aria-label="Demo: ${ordinal[s]} string">${noteName(m, solfege)}</button>`).join('')}</div><p>No guitar here? The buttons play each string a little out of tune.</p>`;
+        <p class="say" id="t-say" role="status">Toca una cuerda cualquiera. Ya averiguo yo cuál es.</p>
+        <div class="strings">${OPEN.map((m, s) => `<button data-s="${s}" aria-label="Escuchar la ${ordinal[s]} cuerda">${noteName(m, solfege)}</button>`).join('')}</div><p>¿No tienes la guitarra a mano? Los botones tocan cada cuerda un poco desafinada.</p>`;
       return;
     }
     const same = (a, b) => a.join() === b.join(), extra = [progress.slow, this.pair].filter((p, i, all) => p && !PAIRS.some((q) => same(p, q)) && all.findIndex((q) => q && same(p, q)) === i);
     $('d-panel').innerHTML = `<div class="row pick" id="c-pairs">${[...extra, ...PAIRS].map((p) => `<button data-p="${p}" aria-pressed="${p.join() === this.pair.join()}">${p.map(cn).join(' – ')}</button>`).join('')}</div>
-      <div class="count"><strong>${this.count}</strong><span>seconds left<b>${this.left}</b></span></div>
+      <div class="count"><strong>${this.count}</strong><span>segundos<b>${this.left}</b></span></div>
       <div class="pair">${this.pair.map((c, i) => `<div class="${this.running && this.count % 2 === i ? 'now' : ''}">${chordBox(c)}${cn(c)}</div>`).join('')}</div>
-      <p class="say" role="status">${this.say ?? 'Swap between the two chords as many times as you can. Only clean ones count.'}</p>
-      <div class="row"><button class="main" id="c-go">${this.running ? 'Stop' : 'Start the minute'}</button><button id="c-demo">Show me</button></div>`;
+      <p class="say" role="status">${this.say ?? 'Pasa de un acorde al otro todas las veces que puedas. Solo cuentan los que suenan bien.'}</p>
+      <div class="row"><button class="main" id="c-go">${this.running ? 'Parar' : 'Empezar el minuto'}</button><button id="c-demo">Enséñame</button></div>`;
   },
   start(demo) {
-    this.stop(); this.count = 0; this.left = 60; this.running = true; this.say = `Go! Start with ${cn(this.pair[0])}.`;
+    this.stop(); this.count = 0; this.left = 60; this.running = true; this.say = `¡Venga! Empieza por ${cn(this.pair[0])}.`;
     this.clock = setInterval(() => { this.left--; if (this.left <= 0) this.finish(); else this.draw(); }, 1000);
     if (demo) { const hit = () => ear.play(notesOf(CHORDS[this.pair[this.count % 2]].frets), { seconds: 1 }); hit(); this.robot = setInterval(hit, 1100); }
     this.demo = demo; this.draw();
@@ -313,13 +319,13 @@ const week = this.week(), top = Math.max(20, ...week.map((d) => d[1]));
     this.stop();
 const best = Math.max(0, ...Object.values(progress.days)), key = dayKey();
     if (!this.demo && this.count) { progress.days[key] = Math.max(progress.days[key] || 0, this.count); save(); }
-    this.say = this.demo ? 'That was the demo. Your turn.' : `${this.count} clean change${this.count === 1 ? '' : 's'}. ${this.count > best ? line('record') : `Your best is ${best}.`}`;
+    this.say = this.demo ? 'Esto era un ejemplo. Te toca.' : `${this.count} ${this.count === 1 ? 'cambio limpio' : 'cambios limpios'}. ${this.count > best ? line('record') : `Tu mejor marca es ${best}.`}`;
     this.draw();
   },
   chord(ev) {
     if (!this.running || this.panel !== 'change') return;
     const want = this.pair[this.count % 2];
-    if (ev.id === want) { this.count++; this.say = `Now ${cn(this.pair[this.count % 2])}.`; } else this.say = complain(ev, want);
+    if (ev.id === want) { this.count++; this.say = `Ahora, ${cn(this.pair[this.count % 2])}.`; } else this.say = complain(ev, want);
     this.draw();
   },
   pitch(p) {
@@ -327,9 +333,9 @@ const best = Math.max(0, ...Object.values(progress.days)), key = dayKey();
     const s = OPEN.reduce((b, m, i) => (Math.abs(p.midi - m) < Math.abs(p.midi - OPEN[b]) ? i : b), 0);
     const cents = Math.round((p.midi - OPEN[s]) * 100), name = noteName(OPEN[s], solfege);
     $('t-note').textContent = name;
-    $('t-cents').textContent = `${ordinal[s]} string`;
+    $('t-cents').textContent = `${ordinal[s]} cuerda`;
     $('t-pin').style.setProperty('--x', `${50 + Math.max(-50, Math.min(50, cents))}%`);
-    $('t-say').textContent = Math.abs(cents) <= 5 ? `${name} is in tune.` : cents < 0 ? `Too low. Tighten the ${ordinal[s]} string${cents > -15 ? ' just a hair' : ''}.` : `Too high. Loosen the ${ordinal[s]} string${cents < 15 ? ' just a hair' : ''}.`;
+    $('t-say').textContent = Math.abs(cents) <= 5 ? `${name}, afinada.` : cents < 0 ? `Está baja. Tensa ${cents > -15 ? 'un pelín ' : ''}la ${ordinal[s]} cuerda.` : `Está alta. Afloja ${cents < 15 ? 'un pelín ' : ''}la ${ordinal[s]} cuerda.`;
   },
   hide() { this.stop(); },
 };
@@ -348,9 +354,9 @@ $('d-panel').onclick = (e) => {
 /* ---------- shell ---------- */
 
 const screens = { present, songbook, workshop, daily };
-const ROUTES = { present: 'present', songs: 'songbook', chords: 'workshop', 'every-day': 'daily' };
+const ROUTES = { regalo: 'present', canciones: 'songbook', acordes: 'workshop', 'cada-dia': 'daily' };
 function go() {
-  const hash = location.hash.slice(1), song = SONGS.find((s) => '#song-' + s.id === location.hash);
+  const hash = location.hash.slice(1), song = SONGS.find((s) => '#cancion-' + s.id === location.hash);
   const next = song ? 'songbook' : ROUTES[hash] ?? (progress.opened ? 'songbook' : 'present');
   if (next !== tab) screens[tab].hide?.();
   tab = next;
@@ -372,7 +378,7 @@ ear.addEventListener('level', (e) => $('meter').style.setProperty('--l', `${Math
 $('names').onclick = () => {
   solfege = !solfege;
   $('names').textContent = solfege ? 'Do Re Mi' : 'C D E';
-  $('names').setAttribute('aria-pressed', solfege);
+  $('names').setAttribute('aria-pressed', !solfege);
   if (tab === 'workshop') workshop.load(); else if (tab !== 'present') screens[tab].draw();
 };
 $('mic').onclick = async () => {
@@ -380,12 +386,12 @@ $('mic').onclick = async () => {
   if (ear.micOn) ear.stopMic();
   else {
     try { await ear.startMic(); } catch (err) {
-      $('notice').textContent = err.name === 'NotFoundError' ? 'No microphone found on this device. The demo buttons still work.' : 'The microphone isn’t available here. Allow it in the browser and try again; the demo buttons work without it.';
+      $('notice').textContent = err.name === 'NotFoundError' ? 'No encuentro ningún micrófono en este dispositivo. Los botones de ejemplo sí funcionan.' : 'No puedo usar el micrófono. Dale permiso en el navegador y prueba otra vez. Los botones de ejemplo funcionan sin él.';
       $('notice').hidden = false;
     }
   }
   $('mic').setAttribute('aria-pressed', ear.micOn);
-  $('mic').querySelector('span').textContent = ear.micOn ? 'Listening' : 'Turn on microphone';
+  $('mic').querySelector('span').textContent = ear.micOn ? 'Escuchando' : 'Activar micrófono';
 };
 
 $('f-present').onclick = () => present.set(false);

@@ -91,3 +91,7 @@ test('hears the right shapes when the capo is on', () => {
     }
   }
 });
+
+test('every translation matches its song line by line', () => {
+  for (const s of SONGS.filter((x) => x.es)) assert.equal(s.es.length, s.lines.length, s.title);
+});

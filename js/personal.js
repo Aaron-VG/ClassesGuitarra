@@ -1,23 +1,23 @@
-// Everything personal lives here: his name, the birthday message and the inside jokes.
-// This file is public, like the rest of the site.
+// Todo lo personal está aquí: su nombre, el mensaje de cumpleaños y las bromas de casa.
+// Ojo: este archivo es público, como el resto de la web.
 export const NAME = 'Paco';
 
-// Shown when the bow falls off
-export const MESSAGE = '(Sample text: your birthday message to Paco goes here.)';
+// Sale cuando se deshace el lazo
+export const MESSAGE = '(Texto de prueba: aquí irá tu mensaje de cumpleaños para Paco.)';
 
-// One is picked each time. {chord} and {song} are filled in. Add as many as you like.
+// Cada vez sale una. {chord} es el acorde y {song} la canción. Se pueden añadir todas las que queráis.
 export const LINES = {
-  right: ['Yes, {chord}.', 'That’s it, Paco. {chord}.', '{chord}, nice and clean.', 'Good one, Paco.'],
-  clean: ['Yes! That is {chord}.', 'Yes, Paco! That is {chord}.'],
-  finish: ['You reached the end of {song}.', 'That was {song}, played by Paco.'],
-  record: ['Your best so far, Paco!'],
+  right: ['Eso es, {chord}.', 'Muy bien, Paco. {chord}.', '{chord}, limpio y claro.', 'Así se hace, Paco.'],
+  clean: ['¡Sí! Eso es {chord}.', '¡Muy bien, Paco! Eso es {chord}.'],
+  finish: ['Has llegado al final de {song}.', 'Esto ha sido {song}, tocada por Paco.'],
+  record: ['¡Tu mejor marca, Paco!'],
 };
 
 const last = {};
 export function line(kind, words = {}) {
   const all = LINES[kind];
   let i = Math.floor(Math.random() * all.length);
-  if (all.length > 1 && i === last[kind]) i = (i + 1) % all.length; // never the same joke twice in a row
+  if (all.length > 1 && i === last[kind]) i = (i + 1) % all.length; // nunca la misma broma dos veces seguidas
   last[kind] = i;
   return all[i].replace(/\{(\w+)\}/g, (_, k) => words[k] ?? '');
 }
