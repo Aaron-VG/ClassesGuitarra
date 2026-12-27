@@ -225,7 +225,7 @@ const workshop = {
     // Another chord altogether? Then one finger will not explain it, so do not blame one.
     if (w && ev.id !== this.id && (w.string < 0 || wrongNote(ev.peaks, frets.map((f, s) => (s === w.string ? w.fret : f))))) w = null;
     const skip = w && w.string >= 0 && frets[w.string] < 0;
-    const ok = ev.id === this.id && (!w || skip);
+    const ok = ev.id === this.id && (!w || skip || w.string < 0); // never criticise without knowing which finger
     this.marks = frets.map((f, s) => (ok && f >= 0 ? 'ok' : w?.string === s && !skip ? 'bad' : null));
     if (ok) this.say = `Yes! That is ${cn(this.id)}.${skip ? ` Tip: leave out ${this.string(w.string)}.` : ''}`;
     else if (w?.string >= 0 && !skip) {
@@ -233,8 +233,7 @@ const workshop = {
       this.say = `Nearly ${cn(this.id)}. ${f === 0 ? `Something is pressing ${this.string(w.string)}; it should ring open.`
         : w.fret === 0 ? `It sounds like ${this.string(w.string)} rang open. Press it with finger ${fingers[w.string]} at fret ${f}.`
         : `Finger ${fingers[w.string]} seems to be on fret ${w.fret}; it belongs on fret ${f}.`}`;
-    } else if (ev.id === this.id) this.say = `Nearly ${cn(this.id)}, but one note doesn’t belong. Check it string by string to find it.`;
-    else this.say = `${complain(ev, this.id)} Check it string by string to find out why.`;
+    } else this.say = `${complain(ev, this.id)} Check it string by string to find out why.`;
     this.draw();
   },
   note(p) {

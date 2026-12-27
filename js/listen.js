@@ -88,7 +88,7 @@ export class Listener extends EventTarget {
     }
     if (this.#heard) return;
     const age = now - this.#onset;
-    if (this.mode === 'chord' && age > 280) {
+    if (this.mode === 'chord' && age > 330) {
       this.#heard = true;
       this.#emit('chord', nameChord(chroma(buf, sr)));
     } else if (this.mode === 'note' && age > 170) {
