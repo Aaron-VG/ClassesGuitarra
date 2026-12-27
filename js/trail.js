@@ -48,8 +48,8 @@ const SCENES = [
 export function trail() {
   const now = stage();
   return `<div class="trail">${STORY.map(({ place }, i) => {
-    const k = Math.min(NEED, now.played[i]), here = i === now.at;
+    const here = i === now.at, k = here ? now.k : i < now.at ? NEED : 0;
     const steps = range(NEED, (s) => `<circle cx="${40 + s * 60}" cy="254" r="8" fill="${s < k ? GREEN : '#fff'}" stroke="${INK}" stroke-width="2.5"/>`);
-    return `<button data-l="${i}"${here ? ' aria-current="step"' : ''}><svg viewBox="0 0 200 270" aria-hidden="true"${i > now.at && !k ? ' class="far"' : ''}>${SCENES[i](k)}<path fill="#fff3dc" d="M-2 196H202V270H-2Z"/><path stroke="${INK}" stroke-width="2.5" stroke-dasharray="7 7" d="M0 254H200"/>${steps}${here ? at(40 + k * 60, 0, 1, pin(i)) : ''}</svg><b>${i + 1}. ${place}</b><span>${k >= NEED ? 'Superada' : here ? `Estás aquí: ${k} de ${NEED}` : k ? `${k} de ${NEED}` : 'Más adelante'}</span></button>`;
+    return `<div${here ? ' aria-current="step"' : ''}><svg viewBox="0 0 200 270" aria-hidden="true"${i > now.at ? ' class="far"' : ''}>${SCENES[i](k)}<path fill="#fff3dc" d="M-2 196H202V270H-2Z"/><path stroke="${INK}" stroke-width="2.5" stroke-dasharray="7 7" d="M0 254H200"/>${steps}${here ? at(40 + k * 60, 0, 1, pin(i)) : ''}</svg><b>${i + 1}. ${place}</b><span>${k >= NEED ? 'Superada' : here ? `Estás aquí: ${k} de ${NEED}` : 'Más adelante'}</span></div>`;
   }).join('')}</div>`;
 }

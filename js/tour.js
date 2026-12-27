@@ -1,13 +1,13 @@
 // The first visit: a short tour that points at the real buttons, for someone who does not use computers much
-import { NAME } from './personal.js';
+import { CHOSEN, NAME } from './personal.js';
 import { avatar } from './avatar.js';
 import { progress, save, stage } from './store.js';
 
 const $ = (id) => document.getElementById(id);
-const FIRST = '#cancion-pay-me-my-money-down';
+const FIRST = '#cancion-' + CHOSEN[0];
 const STEPS = [
   { to: '#canciones', on: '.trail', title: `Este eres tú, ${NAME}`, text: 'Y este es tu camino. Empiezas en el fuerte y avanzas cada vez que tocas una canción entera.' },
-  { to: '#canciones', on: '.story .btn', title: 'Elige una canción', text: 'Este botón te lleva a la que toca ahora. Más abajo están todas, de fácil a difícil: para abrir una, pulsa encima.' },
+  { to: '#canciones', on: '.story .btn', title: 'Elige una canción', text: 'Este botón te lleva a la que toca ahora. Más abajo están las tuyas y la biblioteca: elige la que te apetezca y pulsa encima.' },
   { to: '#canciones', on: '#mic', live: true, title: 'Deja que te escuche', text: 'Pulsa ahora este botón. El navegador te preguntará si puede usar el micrófono: di que sí. Solo escucha, no graba nada.', heard: '¡Ya te oigo! Cuando no quieras que escuche, vuelve a pulsarlo.' },
   { to: FIRST, on: '#b-now', title: 'Coge la guitarra y toca', text: 'Aquí ves el acorde que toca y dónde va cada dedo. Tócalo una vez. Si está bien, la canción pasa sola al siguiente. Sin prisa: te espera.' },
   { to: FIRST, on: '#b-demo', title: '¿No te sale?', text: 'Con este botón oyes cómo tiene que sonar. Y si fallas tres veces, aparecerá otro para ayudarte con los dedos.' },

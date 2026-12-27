@@ -1,8 +1,8 @@
 import { CHORDS, OPEN, chordName, noteName, notesOf, shift } from './music.js';
 import { wrongNote } from './detect.js';
 import { Listener } from './listen.js';
-import { LEVELS, SONGS, chordsOf, rowsOf } from './songs.js';
-import { MESSAGE, NAME, STORY, SURPRISES, THE_END, line } from './personal.js';
+import { SONGS, chordsOf, rowsOf } from './songs.js';
+import { CHOSEN, MESSAGE, NAME, STORY, SURPRISES, THE_END, line } from './personal.js';
 import { KNOWN, LEARNED, NEED, dayKey, pack, progress, restore, save, stage } from './store.js';
 import { trail } from './trail.js';
 import { avatar } from './avatar.js';
@@ -31,12 +31,17 @@ function songStatus(song) {
   return n ? `Tocada entera ${n} de ${LEARNED} veces` : 'Sin tocar todavía';
 }
 
-const named = (text) => text.replace(/\{(\w+)\}/g, (_, c) => cn(c));
-const story = ({ at, k } = stage()) => named(at < LEVELS.length ? STORY[at].steps[k] : THE_END);
-// What to play next: whatever is half done, then the first new one of this stage, then the first not learned
+const named = (text) => text.replace(/\{([^}]+)\}/g, (_, c) => cn(c));
+const story = ({ at, k } = stage()) => named(at < STORY.length ? STORY[at].steps[k] : THE_END);
+// His songs: the chosen ones first, then any he has started from the library
+const chosen = CHOSEN.map((id) => SONGS.find((s) => s.id === id));
+const started = (s) => progress.songs[s.id] || progress.spots[s.id];
+const mine = () => [...chosen, ...SONGS.filter((s) => !chosen.includes(s) && started(s))];
+// What to play next: a chosen one (half done, then new), then whatever else is half done, then any not learned, then a new one
 function upNext(but) {
-  const songs = SONGS.filter((s) => !s.secret && s !== but), { at } = stage();
-  return songs.find((s) => progress.spots[s.id]) ?? songs.find((s) => s.level === at && !progress.songs[s.id]) ?? songs.find((s) => (progress.songs[s.id] || 0) < LEARNED) ?? songs[0];
+  const not = (s) => s !== but && !s.secret, own = mine().filter(not), first = own.filter((s) => chosen.includes(s));
+  const half = (s) => progress.spots[s.id];
+  return first.find(half) ?? first.find((s) => !started(s)) ?? own.find(half) ?? own.find((s) => (progress.songs[s.id] || 0) < LEARNED) ?? SONGS.find((s) => not(s) && !started(s)) ?? own[0];
 }
 
 /* ---------- drawings ---------- */
@@ -164,15 +169,20 @@ const songbook = {
     if (this.song) this.drawSong(); else this.drawList();
   },
   drawList() {
-    const { at } = stage(), next = upNext(), and = (list) => list.join(', ').replace(/, ([^,]*)$/, ' y $1');
-    const sleeves = (level) => `<div class="sleeves">${SONGS.filter((s) => s.level === level).map((s) => {
+    const { at } = stage(), next = upNext(), own = mine(), library = SONGS.filter((s) => !own.includes(s) && !s.secret);
+    const BOSS = 'Bruce Springsteen', sleeves = (songs, by = true) => `<div class="sleeves">${songs.map((s) => {
       if (s.secret && !progress.secret) return `<div><span class="sleeve ${s.look}"><b>¿?</b></span><span>Termina una canción cualquiera y se abrirá.</span></div>`;
-      return `<a href="#cancion-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span><span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${songStatus(s)}</span></a>`;
+      return `<a href="#cancion-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span>${by && s.sections ? `<span>${s.by}</span>` : ''}<span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${songStatus(s)}</span></a>`;
     }).join('')}</div>`;
     $('b-list').innerHTML = `<h1>¿Qué tocamos hoy, ${NAME}?</h1>${trail()}
-      <div class="story">${avatar(at, { happy: at === LEVELS.length })}<div><p class="say">${story()}</p><p>${at < LEVELS.length ? `Con ${NEED} canciones tocadas enteras pasas de parada. Puedes tocar cualquiera, aunque vaya más adelante.` : 'Has recorrido el camino entero. Ahora, a darlas todas por aprendidas.'}</p></div><a class="btn main" href="#cancion-${next.id}">${progress.spots[next.id] ? 'Seguir con' : 'Tocar'} ${next.title}</a></div>
-      ${LEVELS.map((l, i) => `<div id="stop-${i}"><h2 class="stop">${i + 1}. ${STORY[i].place}</h2><p>${l.title}. Estrenas ${and(l.adds.map(cn))}.</p>${sleeves(i)}</div>`).join('')}
-      <div><h2 class="stop">Canción secreta</h2>${sleeves(LEVELS.length)}</div>`;
+      <div class="story">${avatar(at, { happy: at === STORY.length })}<div><p class="say">${story()}</p><p>${at < STORY.length ? `Cada ${NEED} canciones distintas que toques enteras, pasas de parada. Valen todas, en el orden que quieras.` : 'Has recorrido el camino entero. Ahora, a darlas todas por aprendidas.'}</p></div><a class="btn main" href="#cancion-${next.id}">${progress.spots[next.id] ? 'Seguir con' : 'Tocar'} ${next.title}</a></div>
+      <div><h2 class="stop">Tus canciones</h2>${sleeves(own)}</div>
+      <div><h2 class="stop">Biblioteca</h2><p>Elige la que te apetezca. Cuando empieces una, se guardará arriba, con las tuyas.</p>${[
+        [BOSS, (s) => s.by === BOSS],
+        ['Más rock, folk y country', (s) => s.sections && s.by !== BOSS],
+        ['De toda la vida, con la letra entera', (s) => !s.sections],
+      ].map(([name, ok]) => [name, library.filter(ok)]).filter(([, songs]) => songs.length).map(([name, songs]) => `<h3>${name}</h3>${sleeves(songs, name !== BOSS)}`).join('')}</div>
+      ${own.some((s) => s.secret) ? '' : `<div><h2 class="stop">Canción secreta</h2>${sleeves(SONGS.filter((s) => s.secret))}</div>`}`;
   },
   drawSong() {
     const song = this.song, cur = this.order[this.pos], next = this.order[this.pos + 1];
@@ -204,7 +214,7 @@ const songbook = {
     $('b-next').hidden = !!cur;
     if (!cur) { const next = upNext(song); $('b-next').href = '#cancion-' + next.id; $('b-next').textContent = `Siguiente: ${next.title}`; }
     $('b-story').hidden = !!cur || !this.news;
-    if (this.news) $('b-story').innerHTML = `${this.news.moved ? `<b>${this.news.at < LEVELS.length ? `Nueva parada: ${STORY[this.news.at].place}` : 'Fin del camino'}</b>` : ''}${story(this.news)}`;
+    if (this.news) $('b-story').innerHTML = `${this.news.moved ? `<b>${this.news.at < STORY.length ? `Nueva parada: ${STORY[this.news.at].place}` : 'Fin del camino'}</b>` : ''}${story(this.news)}`;
     $('b-fix').hidden = !cur || this.misses < 3;
     if (cur) $('b-fix').textContent = `Ayúdame con ${cn(cur.chord)}`;
     $('b-capo').hidden = !song.capo;
@@ -252,7 +262,6 @@ const songbook = {
   hide() { this.last = 0; }, // time spent on another page is not a slow chord change
 };
 const r768 = () => innerWidth <= 760;
-$('b-list').onclick = (e) => { const b = e.target.closest('[data-l]'); if (b) $('stop-' + b.dataset.l).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 $('b-lyrics').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) songbook.jump(+b.dataset.k); };
 $('b-again').onclick = () => { delete progress.spots[songbook.song.id]; save(); songbook.restart(); };
 $('b-capo').onclick = () => { songbook.capo = !songbook.capo; songbook.say = songbook.capo ? `Pon la cejilla en el traste ${songbook.song.capo}. Los dedos van igual y ahora suena en el tono del disco. Si tocas encima del disco, ponte auriculares.` : 'Sin cejilla. Los dedos van igual, pero suena un poco más grave que el disco.'; songbook.draw(); };
@@ -331,13 +340,13 @@ const workshop = {
     this.draw();
   },
   demo(right) {
-    const { frets, fingers } = CHORDS[this.id];
+    const { frets, fingers } = CHORDS[this.id], lift = [1, 2, 3].find((n) => fingers.filter((f) => f === n).length === 1); // never the bar
     if (this.checking) {
       if (this.at < 0) this.load(this.id, true);
       const f = frets[this.at];
       return ear.play([OPEN[this.at] + (right ? f : 0)], { muffled: !right && !f });
     }
-    ear.play(notesOf(frets.map((f, s) => (!right && fingers[s] === (['F', 'Em'].includes(this.id) ? 2 : 1) ? 0 : f))));
+    ear.play(notesOf(frets.map((f, s) => (!right && fingers[s] === lift ? 0 : f))));
   },
 };
 $('w-chords').onclick = (e) => { const b = e.target.closest('button'); if (b) workshop.load(b.dataset.c); };
@@ -429,7 +438,7 @@ const journey = {
     const ids = Object.keys(CHORDS), known = ids.filter((c) => progress.chords[c] >= KNOWN), days = new Set([...Object.keys(progress.practice), ...Object.keys(progress.days)]).size;
     const sum = (k, one, many) => `<div><strong>${k}</strong>${k === 1 ? one : many}</div>`;
     $('j-title').textContent = learned.length || going.length || days ? `Así vas, ${NAME}` : `Aquí verás cómo avanzas, ${NAME}`;
-    $('j-sums').innerHTML = `<div><strong>${Math.min(at + 1, LEVELS.length)}</strong>${at < LEVELS.length ? `parada de ${LEVELS.length}: ${STORY[at].place}` : 'paradas: camino completo'}</div>` + sum(learned.length, 'canción aprendida', 'canciones aprendidas') + sum(known.length, 'acorde dominado', 'acordes dominados') + sum(days, 'día con la guitarra', 'días con la guitarra');
+    $('j-sums').innerHTML = `<div><strong>${Math.min(at + 1, STORY.length)}</strong>${at < STORY.length ? `parada de ${STORY.length}: ${STORY[at].place}` : 'paradas: camino completo'}</div>` + sum(learned.length, 'canción aprendida', 'canciones aprendidas') + sum(known.length, 'acorde dominado', 'acordes dominados') + sum(days, 'día con la guitarra', 'días con la guitarra');
     const group = (title, list) => (list.length ? `<h2>${title}</h2><ul>${list.map((s) => `<li><a href="#cancion-${s.id}"><b>${s.title}</b><span>${songStatus(s)}</span><i class="steps">${Array.from({ length: LEARNED }, (_, i) => `<i class="${i < n(s) ? 'on' : ''}"></i>`).join('')}</i></a></li>`).join('')}</ul>` : '');
     $('j-songs').innerHTML = group('En marcha', going) + group('Aprendidas', learned)
       + `<a class="btn main" href="#cancion-${upNext().id}">${progress.spots[upNext().id] ? 'Seguir con' : 'Tocar'} ${upNext().title}</a>`

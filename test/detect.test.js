@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHORDS, OPEN, notesOf, shift, strum } from '../js/music.js';
 import { Onsets, chroma, nameChord, pitch, rms, wrongNote } from '../js/detect.js';
-import { LEVELS, SONGS, chordsOf, rowsOf } from '../js/songs.js';
-import { STORY, SURPRISES } from '../js/personal.js';
+import { SONGS, chordsOf, rowsOf } from '../js/songs.js';
+import { CHOSEN, STORY, SURPRISES } from '../js/personal.js';
 import { NEED, clean, merge, pack, stage, unpack } from '../js/store.js';
 
 const SR = 48000;
@@ -105,12 +105,12 @@ test('every song has its own id and every hidden joke belongs to a song', () => 
 });
 
 test('progress survives a trip through a link and merging never loses anything', () => {
-  const a = clean({ opened: true, songs: { 'the-river': 2 }, chords: { Am: 30 }, spots: { 'jesse-james': [12, false] }, days: { '2026-12-27': 18 }, slow: ['Am', 'F'] });
+  const a = clean({ opened: true, songs: { 'the-river': 2 }, chords: { Am: 30, 'F♯m': 4 }, spots: { 'jesse-james': [12, false] }, days: { '2026-12-27': 18 }, slow: ['Am', 'F'] });
   const b = clean({ secret: true, songs: { 'the-river': 1, 'rising-sun': 3 }, chords: { Am: 5, F: 2 }, spots: { 'jesse-james': [4, true] } });
   assert.deepEqual(unpack(pack(a)), a);
   const m = merge(a, b);
   assert.deepEqual(m.songs, { 'the-river': 2, 'rising-sun': 3 });
-  assert.deepEqual(m.chords, { Am: 30, F: 2 });
+  assert.deepEqual(m.chords, { Am: 30, 'F♯m': 4, F: 2 });
   assert.deepEqual(m.spots, { 'jesse-james': [12, false] });
   assert.ok(m.opened && m.secret);
   assert.deepEqual(merge(m, b), m);
@@ -122,28 +122,19 @@ test('a broken or tampered link cannot put anything strange in his progress', ()
   assert.deepEqual(bad, clean({}));
 });
 
-test('the path has at least 30 songs, in order, and no stage asks for a chord he has not met', () => {
-  const open = SONGS.filter((s) => !s.secret), known = [];
-  assert.ok(open.length >= 30);
-  assert.deepEqual(SONGS.map((s) => s.level), SONGS.map((s) => s.level).sort((a, b) => a - b));
-  assert.equal(new Set(SONGS.map((s) => s.id)).size, SONGS.length);
-  assert.equal(STORY.length, LEVELS.length);
-  LEVELS.forEach((l, i) => {
-    known.push(...l.adds);
-    assert.equal(STORY[i].steps.length, NEED);
-    const songs = open.filter((s) => s.level === i);
-    assert.ok(songs.length >= NEED, l.title);
-    for (const s of songs) for (const c of chordsOf(s)) assert.ok(known.includes(c), `${s.id}: ${c}`);
-    for (const c of l.adds) assert.ok(songs.some((s) => chordsOf(s).includes(c)), `${l.title}: ${c}`);
-  });
+test('the songbook has at least 30 songs, his chosen ones are in it, and every chord has a drawing', () => {
+  assert.ok(SONGS.filter((s) => !s.secret).length >= 30);
+  for (const id of CHOSEN) assert.ok(SONGS.some((s) => s.id === id && !s.secret), id);
+  for (const s of SONGS) for (const c of chordsOf(s)) assert.ok(CHORDS[c], `${s.id}: ${c}`);
+  for (const { place, steps } of STORY) assert.equal(steps.length, NEED, place);
 });
 
-test('three different songs of a stage move him on, and repeating one does not', () => {
-  const [a, b, c] = SONGS, at = (songs) => stage(clean({ songs }));
-  assert.deepEqual([at({}).at, at({}).k], [0, 0]);
-  assert.deepEqual([at({ [a.id]: 9 }).at, at({ [a.id]: 9 }).k], [0, 1]);
-  assert.deepEqual([at({ [a.id]: 1, [b.id]: 1, [c.id]: 1 }).at, at({ [a.id]: 1, [b.id]: 1, [c.id]: 1 }).k], [1, 0]);
-  assert.equal(at(Object.fromEntries(SONGS.map((s) => [s.id, 1]))).at, LEVELS.length);
+test('any three different songs move him on, and repeating one does not', () => {
+  const [a, b, c] = [SONGS[30], SONGS[2], SONGS[17]].map((s) => s.id), at = (songs) => stage(clean({ songs }));
+  assert.deepEqual(at({}), { at: 0, k: 0 });
+  assert.deepEqual(at({ [a]: 9 }), { at: 0, k: 1 });
+  assert.deepEqual(at({ [a]: 1, [b]: 1, [c]: 1 }), { at: 1, k: 0 });
+  assert.equal(at(Object.fromEntries(SONGS.map((s) => [s.id, 1]))).at, STORY.length);
 });
 
 // Strums one second apart. The two low strings are a little out of tune with each other, so the volume swells

@@ -2,6 +2,10 @@
 // Ojo: este archivo es público, como el resto de la web.
 export const NAME = 'Paco';
 
+// Sus canciones, en este orden: salen las primeras y son las que le propone la web. Cada nombre es un `id` de songs.js.
+// Las demás están en la biblioteca, y las que empiece se añaden solas detrás de estas.
+export const CHOSEN = ['stay', 'give-a-little-bit', 'the-river'];
+
 // Sale cuando se deshace el lazo
 export const MESSAGE = 'Este curso es solo para ti. Elige una canción, coge la guitarra y a disfrutar.';
 
@@ -26,8 +30,8 @@ export const SURPRISES = {
   'el-campeon': 'Y todo el mundo dice: ¡Paco es un campeón!',
 };
 
-// La historia del camino, una parada por etapa de songs.js. En cada una hay una frase
-// según lleve 0, 1 o 2 canciones tocadas enteras; con la tercera llega a la siguiente.
+// La historia del camino. En cada parada hay una frase según lleve 0, 1 o 2 canciones distintas
+// tocadas enteras; con la tercera llega a la siguiente. Valen todas, en cualquier orden.
 export const STORY = [
   { place: 'El fuerte', steps: [
     'Polvo en el horizonte: los indios vienen hacia el fuerte. Los vaqueros van a tener que afinar sus herramientas musicales.',
@@ -42,7 +46,7 @@ export const STORY = [
     'Los primos ya han hecho las mochilas. Frodo pregunta si cabe también la guitarra.',
     'Salís de la Comarca cantando. Detrás se oyen caballos, y esta vez no son los indios.'] },
   { place: 'Las minas', steps: [
-    'Entráis en las minas de Moria. Aquí abajo todo suena más triste: justo lo que piden los acordes menores.',
+    'Entráis en las minas de Moria. Aquí abajo todo retumba, así que toca sin despertar a nadie.',
     'Algo se mueve en la oscuridad. Frodo jura que era el eco de tu guitarra.',
     'Ya se ve luz al fondo. Una canción más y estáis fuera.'] },
   { place: 'Mordor', steps: [
@@ -50,8 +54,8 @@ export const STORY = [
     'El ojo de Sauron mira hacia aquí. Cambia de acorde antes de que se dé cuenta.',
     'Frodo está al borde del volcán y no se decide a soltar el anillo. Tócale algo que lo anime.'] },
   { place: 'La selva', steps: [
-    'Adiós al anillo. Frodo se ha echado la siesta, pero en la selva espera el tigre, y su rugido es el acorde de {F}.',
-    'El tigre ha levantado una oreja. Tu {F} le empieza a gustar.',
+    'Adiós al anillo. Frodo se ha echado la siesta, pero en la selva espera el tigre, y dicen que solo se calma con música.',
+    'El tigre ha levantado una oreja. Tu guitarra le empieza a gustar.',
     'Tienes al tigre a un paso. Una canción más y todo el mundo dirá lo de siempre.'] },
 ];
 export const THE_END = `El tigre se ha dormido con tu guitarra. Los indios, los vaqueros, Frodo y todo el mundo dice: ¡${NAME} es un campeón!`;
