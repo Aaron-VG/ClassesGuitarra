@@ -3,7 +3,7 @@
 export const NAME = 'Paco';
 
 // Sale cuando se deshace el lazo
-export const MESSAGE = '(Texto de prueba: aquí irá tu mensaje de cumpleaños para Paco.)';
+export const MESSAGE = 'Este curso es solo para ti. Elige una canción, coge la guitarra y a disfrutar.';
 
 // Cada vez sale una. {chord} es el acorde y {song} la canción. Se pueden añadir todas las que queráis.
 export const LINES = {
