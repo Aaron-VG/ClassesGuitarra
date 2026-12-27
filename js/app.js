@@ -1,9 +1,12 @@
 import { CHORDS, OPEN, chordName, noteName, notesOf, shift } from './music.js';
 import { wrongNote } from './detect.js';
 import { Listener } from './listen.js';
-import { GROUPS, SONGS, chordsOf, rowsOf } from './songs.js';
-import { MESSAGE, NAME, SURPRISES, line } from './personal.js';
-import { KNOWN, LEARNED, dayKey, pack, progress, restore, save } from './store.js';
+import { LEVELS, SONGS, chordsOf, rowsOf } from './songs.js';
+import { MESSAGE, NAME, STORY, SURPRISES, THE_END, line } from './personal.js';
+import { KNOWN, LEARNED, NEED, dayKey, pack, progress, restore, save, stage } from './store.js';
+import { trail } from './trail.js';
+import { avatar } from './avatar.js';
+import { tour } from './tour.js';
 
 const $ = (id) => document.getElementById(id);
 const ear = new Listener();
@@ -26,6 +29,14 @@ function songStatus(song) {
   if (spot) return `Vas por el ${Math.max(1, Math.floor((spot[0] / chordCount(song)) * 100))} %`;
   if (n >= LEARNED) return `Aprendida. Tocada ${times(n)}`;
   return n ? `Tocada entera ${n} de ${LEARNED} veces` : 'Sin tocar todavía';
+}
+
+const named = (text) => text.replace(/\{(\w+)\}/g, (_, c) => cn(c));
+const story = ({ at, k } = stage()) => named(at < LEVELS.length ? STORY[at].steps[k] : THE_END);
+// What to play next: whatever is half done, then the first new one of this stage, then the first not learned
+function upNext(but) {
+  const songs = SONGS.filter((s) => !s.secret && s !== but), { at } = stage();
+  return songs.find((s) => progress.spots[s.id]) ?? songs.find((s) => s.level === at && !progress.songs[s.id]) ?? songs.find((s) => (progress.songs[s.id] || 0) < LEARNED) ?? songs[0];
 }
 
 /* ---------- drawings ---------- */
@@ -118,6 +129,7 @@ const present = {
     $('guitar').classList.toggle('open', open);
     $('p-title').textContent = open ? `¡Feliz cumpleaños, ${NAME}!` : `${NAME}, toca un acorde para abrir tu regalo`;
     $('p-text').textContent = open ? `Lo has abierto con un ${cn(id)}. ${MESSAGE}` : 'Activa el micrófono, coge la guitarra y toca. El lazo te está escuchando.';
+    $('p-go').textContent = progress.toured ? 'Elegir una canción' : 'Enséñame cómo funciona';
     $('p-demo').hidden = open; $('p-wrap').hidden = $('p-go').hidden = !open;
   },
 };
@@ -141,7 +153,7 @@ const songbook = {
     }
   },
   restart() {
-    this.pos = 0; this.times = []; this.last = 0; this.misses = 0; this.helped = false; this.worst = null;
+    this.pos = 0; this.times = []; this.last = 0; this.misses = 0; this.helped = false; this.worst = null; this.news = null;
     this.rows = rowsOf(this.song);
     this.order = this.rows.flatMap((r) => r.cells ?? []).filter((c) => c.chord);
     this.say = 'Toca el primer acorde cuando quieras. Sin prisa: la canción te espera.';
@@ -152,14 +164,19 @@ const songbook = {
     if (this.song) this.drawSong(); else this.drawList();
   },
   drawList() {
-    $('b-list').innerHTML = `<h1>¿Qué tocamos hoy, ${NAME}?</h1>${GROUPS.map((g, i) => `<div><h2>${g}</h2><div class="sleeves">${SONGS.filter((s) => s.group === i).map((s) => {
+    const { at } = stage(), next = upNext(), and = (list) => list.join(', ').replace(/, ([^,]*)$/, ' y $1');
+    const sleeves = (level) => `<div class="sleeves">${SONGS.filter((s) => s.level === level).map((s) => {
       if (s.secret && !progress.secret) return `<div><span class="sleeve ${s.look}"><b>¿?</b></span><span>Termina una canción cualquiera y se abrirá.</span></div>`;
       return `<a href="#cancion-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span><span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${songStatus(s)}</span></a>`;
-    }).join('')}</div></div>`).join('')}`;
+    }).join('')}</div>`;
+    $('b-list').innerHTML = `<h1>¿Qué tocamos hoy, ${NAME}?</h1>${trail()}
+      <div class="story">${avatar(at, { happy: at === LEVELS.length })}<div><p class="say">${story()}</p><p>${at < LEVELS.length ? `Con ${NEED} canciones tocadas enteras pasas de parada. Puedes tocar cualquiera, aunque vaya más adelante.` : 'Has recorrido el camino entero. Ahora, a darlas todas por aprendidas.'}</p></div><a class="btn main" href="#cancion-${next.id}">${progress.spots[next.id] ? 'Seguir con' : 'Tocar'} ${next.title}</a></div>
+      ${LEVELS.map((l, i) => `<div id="stop-${i}"><h2 class="stop">${i + 1}. ${STORY[i].place}</h2><p>${l.title}. Estrenas ${and(l.adds.map(cn))}.</p>${sleeves(i)}</div>`).join('')}
+      <div><h2 class="stop">Canción secreta</h2>${sleeves(LEVELS.length)}</div>`;
   },
   drawSong() {
     const song = this.song, cur = this.order[this.pos], next = this.order[this.pos + 1];
-    $('b-title').textContent = song.title; $('b-from').textContent = song.by; $('b-tip').textContent = song.tip.replace(/\{(\w+)\}/g, (_, c) => cn(c));
+    $('b-title').textContent = song.title; $('b-from').textContent = song.by; $('b-tip').textContent = named(song.tip);
     let n = 0;
     $('b-lyrics').innerHTML = this.rows.map((r) => (r.label ? `<h2>${r.label}</h2>` : `<p class="${r.chart ? 'chart' : ''}">${r.cells.map((c) => {
       const k = c.chord ? n++ : n, cls = k < this.pos ? 'done' : c.chord && k === this.pos ? 'now' : '';
@@ -177,13 +194,17 @@ const songbook = {
     if (at && (r768() || (this.pos && (box.top < 90 || box.bottom > innerHeight - 140)))) at.scrollIntoView({ block: 'center' });
     $('b-now').innerHTML = cur
       ? `${chordBox(cur.chord)}<div><strong>${cn(cur.chord)}</strong>${next ? `y luego ${cn(next.chord)}` : 'el último'}</div>`
-      : `<strong style="grid-column:1/-1">¡Bravo, ${NAME}!</strong>`;
+      : `${avatar(stage().at, { happy: true })}<strong>¡Bravo, ${NAME}!</strong>`;
     const w = this.worst;
     $('b-say').textContent = cur ? this.say : `${this.ending}${w ? ` El cambio más lento ha sido de ${cn(w.from)} a ${cn(w.to)}: ${(w.ms / 1000).toFixed(1).replace('.', ',')} segundos.` : ''}`;
     $('b-demo').hidden = !cur && !w;
     $('b-demo').textContent = cur ? 'Escuchar este acorde' : 'Practicar ese cambio';
-    $('b-demo').classList.toggle('main', this.misses < 3);
+    $('b-demo').classList.toggle('main', !!cur && this.misses < 3);
+    $('b-song').classList.toggle('over', !cur);
     $('b-next').hidden = !!cur;
+    if (!cur) { const next = upNext(song); $('b-next').href = '#cancion-' + next.id; $('b-next').textContent = `Siguiente: ${next.title}`; }
+    $('b-story').hidden = !!cur || !this.news;
+    if (this.news) $('b-story').innerHTML = `${this.news.moved ? `<b>${this.news.at < LEVELS.length ? `Nueva parada: ${STORY[this.news.at].place}` : 'Fin del camino'}</b>` : ''}${story(this.news)}`;
     $('b-fix').hidden = !cur || this.misses < 3;
     if (cur) $('b-fix').textContent = `Ayúdame con ${cn(cur.chord)}`;
     $('b-capo').hidden = !song.capo;
@@ -207,6 +228,7 @@ const songbook = {
     this.draw();
   },
   finish() {
+    const before = stage();
     this.ending = SURPRISES[this.song.id] ?? line('finish', { song: this.song.title });
     if (!progress.secret && !this.song.secret) this.ending += ' Y se ha abierto la canción secreta: está al final de la lista.';
     progress.secret = true;
@@ -216,8 +238,11 @@ const songbook = {
     if (!this.helped) {
       const n = progress.songs[this.song.id] = (progress.songs[this.song.id] || 0) + 1;
       this.ending += n === LEARNED ? ' ¡Y con esta, canción aprendida!' : n < LEARNED ? ` La llevas tocada ${n} de ${LEARNED} veces para darla por aprendida.` : '';
+      const now = stage();
+      if (now.at !== before.at || now.k !== before.k) this.news = { ...now, moved: now.at !== before.at };
     } else this.ending += ' Para que cuente, tócala entera y sin escuchar los acordes.';
     save();
+    if (r768()) requestAnimationFrame(() => $('b-now').scrollIntoView({ block: 'center' })); // the ending is above the lyrics on a phone
   },
   jump(k) {
     this.pos = k; this.last = 0; this.misses = 0; this.helped = true; // only a whole song counts as played
@@ -227,6 +252,7 @@ const songbook = {
   hide() { this.last = 0; }, // time spent on another page is not a slow chord change
 };
 const r768 = () => innerWidth <= 760;
+$('b-list').onclick = (e) => { const b = e.target.closest('[data-l]'); if (b) $('stop-' + b.dataset.l).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 $('b-lyrics').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) songbook.jump(+b.dataset.k); };
 $('b-again').onclick = () => { delete progress.spots[songbook.song.id]; save(); songbook.restart(); };
 $('b-capo').onclick = () => { songbook.capo = !songbook.capo; songbook.say = songbook.capo ? `Pon la cejilla en el traste ${songbook.song.capo}. Los dedos van igual y ahora suena en el tono del disco. Si tocas encima del disco, ponte auriculares.` : 'Sin cejilla. Los dedos van igual, pero suena un poco más grave que el disco.'; songbook.draw(); };
@@ -399,14 +425,14 @@ const journey = {
   mode: 'chord',
   draw() {
     const songs = SONGS.filter((s) => !s.secret || progress.secret), n = (s) => progress.songs[s.id] || 0;
-    const learned = songs.filter((s) => n(s) >= LEARNED), going = songs.filter((s) => n(s) < LEARNED && (n(s) || progress.spots[s.id])), rest = songs.filter((s) => !learned.includes(s) && !going.includes(s));
+    const learned = songs.filter((s) => n(s) >= LEARNED), going = songs.filter((s) => n(s) < LEARNED && (n(s) || progress.spots[s.id])), { at } = stage();
     const ids = Object.keys(CHORDS), known = ids.filter((c) => progress.chords[c] >= KNOWN), days = new Set([...Object.keys(progress.practice), ...Object.keys(progress.days)]).size;
     const sum = (k, one, many) => `<div><strong>${k}</strong>${k === 1 ? one : many}</div>`;
     $('j-title').textContent = learned.length || going.length || days ? `Así vas, ${NAME}` : `Aquí verás cómo avanzas, ${NAME}`;
-    $('j-sums').innerHTML = sum(learned.length, 'canción aprendida', 'canciones aprendidas') + sum(known.length, 'acorde dominado', 'acordes dominados') + sum(days, 'día con la guitarra', 'días con la guitarra');
+    $('j-sums').innerHTML = `<div><strong>${Math.min(at + 1, LEVELS.length)}</strong>${at < LEVELS.length ? `parada de ${LEVELS.length}: ${STORY[at].place}` : 'paradas: camino completo'}</div>` + sum(learned.length, 'canción aprendida', 'canciones aprendidas') + sum(known.length, 'acorde dominado', 'acordes dominados') + sum(days, 'día con la guitarra', 'días con la guitarra');
     const group = (title, list) => (list.length ? `<h2>${title}</h2><ul>${list.map((s) => `<li><a href="#cancion-${s.id}"><b>${s.title}</b><span>${songStatus(s)}</span><i class="steps">${Array.from({ length: LEARNED }, (_, i) => `<i class="${i < n(s) ? 'on' : ''}"></i>`).join('')}</i></a></li>`).join('')}</ul>` : '');
     $('j-songs').innerHTML = group('En marcha', going) + group('Aprendidas', learned)
-      + (rest.length ? `<h2>Por empezar</h2><p class="rest">${rest.map((s) => `<a href="#cancion-${s.id}">${s.title}</a>`).join('')}</p>` : '')
+      + `<a class="btn main" href="#cancion-${upNext().id}">${progress.spots[upNext().id] ? 'Seguir con' : 'Tocar'} ${upNext().title}</a>`
       + `<p class="note">Una canción está aprendida cuando la has tocado entera ${LEARNED} veces sin escuchar los acordes.</p>`;
     $('j-chords').innerHTML = `<h2>Tus acordes</h2><ul>${ids.map((c) => { const k = progress.chords[c] || 0; return `<li><button data-c="${c}"><b>${cn(c)}</b><span>${k >= KNOWN ? 'Dominado' : k ? `${k} de ${KNOWN}` : 'Sin estrenar'}</span><i class="bar"><i style="width:${Math.min(100, (k / KNOWN) * 100)}%"></i></i></button></li>`; }).join('')}</ul>${progress.slow ? `<p class="note">El cambio que más te cuesta: de ${cn(progress.slow[0])} a ${cn(progress.slow[1])}. <a href="#cada-dia" id="j-slow">Practicarlo</a></p>` : ''}`;
     $('j-say').textContent = this.say ?? ''; this.say = null;
@@ -452,6 +478,7 @@ function go() {
   else if (tab === 'songbook' && song?.id !== songbook.song?.id) { songbook.open(song?.id); songbook.draw(); } else screens[tab].draw();
   if (tab === 'songbook') workshop.back = null;
   scrollTo(0, 0);
+  tour.moved();
 }
 addEventListener('hashchange', go);
 for (const type of ['chord', 'note', 'pitch']) ear.addEventListener(type, (e) => screens[tab][type]?.(e.detail));
@@ -474,7 +501,10 @@ $('mic').onclick = async () => {
   }
   $('mic').setAttribute('aria-pressed', ear.micOn);
   $('mic').querySelector('span').textContent = ear.micOn ? 'Escuchando' : 'Activar micrófono';
+  if (tour.on) tour.draw();
 };
 
+$('p-go').onclick = (e) => { if (!progress.toured) { e.preventDefault(); tour.start(); } };
+$('help').onclick = () => tour.start();
 $('f-present').onclick = () => present.set(false);
 present.draw(); workshop.load(); go();

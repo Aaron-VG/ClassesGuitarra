@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHORDS, OPEN, notesOf, shift, strum } from '../js/music.js';
 import { chroma, nameChord, pitch, wrongNote } from '../js/detect.js';
-import { SONGS, chordsOf, rowsOf } from '../js/songs.js';
-import { SURPRISES } from '../js/personal.js';
-import { clean, merge, pack, unpack } from '../js/store.js';
+import { LEVELS, SONGS, chordsOf, rowsOf } from '../js/songs.js';
+import { STORY, SURPRISES } from '../js/personal.js';
+import { NEED, clean, merge, pack, stage, unpack } from '../js/store.js';
 
 const SR = 48000;
 function seeded(s) { return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -120,4 +120,28 @@ test('a broken or tampered link cannot put anything strange in his progress', ()
   assert.equal(unpack('not a copy'), null);
   const bad = clean({ songs: { '<img>': 3, 'the-river': '<b>', 'rising-sun': -1 }, chords: { constructor: 9, Am: 1.5 }, spots: { 'the-river': ['x'] }, slow: ['Am', '<i>'], days: { nope: 3 } });
   assert.deepEqual(bad, clean({}));
+});
+
+test('the path has at least 30 songs, in order, and no stage asks for a chord he has not met', () => {
+  const open = SONGS.filter((s) => !s.secret), known = [];
+  assert.ok(open.length >= 30);
+  assert.deepEqual(SONGS.map((s) => s.level), SONGS.map((s) => s.level).sort((a, b) => a - b));
+  assert.equal(new Set(SONGS.map((s) => s.id)).size, SONGS.length);
+  assert.equal(STORY.length, LEVELS.length);
+  LEVELS.forEach((l, i) => {
+    known.push(...l.adds);
+    assert.equal(STORY[i].steps.length, NEED);
+    const songs = open.filter((s) => s.level === i);
+    assert.ok(songs.length >= NEED, l.title);
+    for (const s of songs) for (const c of chordsOf(s)) assert.ok(known.includes(c), `${s.id}: ${c}`);
+    for (const c of l.adds) assert.ok(songs.some((s) => chordsOf(s).includes(c)), `${l.title}: ${c}`);
+  });
+});
+
+test('three different songs of a stage move him on, and repeating one does not', () => {
+  const [a, b, c] = SONGS, at = (songs) => stage(clean({ songs }));
+  assert.deepEqual([at({}).at, at({}).k], [0, 0]);
+  assert.deepEqual([at({ [a.id]: 9 }).at, at({ [a.id]: 9 }).k], [0, 1]);
+  assert.deepEqual([at({ [a.id]: 1, [b.id]: 1, [c.id]: 1 }).at, at({ [a.id]: 1, [b.id]: 1, [c.id]: 1 }).k], [1, 0]);
+  assert.equal(at(Object.fromEntries(SONGS.map((s) => [s.id, 1]))).at, LEVELS.length);
 });

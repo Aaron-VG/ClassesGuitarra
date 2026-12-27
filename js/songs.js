@@ -1,4 +1,5 @@
-// The songbook, easiest first within each group.
+// The songbook in learning order. `level` is the stage of the path (LEVELS), easiest first.
+// Songs may only use chords that their level or an earlier one brings in: the tests check it.
 // `text`: the whole lyrics, one line each: words with [chord] where it changes | translation. `# Name` starts a part,
 //   `= Name` plays an earlier part again. Only for traditional or public-domain songs. `lines` is the same without translation.
 // `sections`: every chord in playing order, no words, for songs under copyright. A name on its own repeats that part.
@@ -8,43 +9,18 @@
 // `capo`: the fret that puts these shapes in the key of the record.
 import { NAME } from './personal.js';
 
-export const GROUPS = ['Springsteen', 'Tradicionales que grabó Springsteen', 'De toda la vida', 'Canción secreta'];
+// `adds`: the chords each stage brings in. Its place in the story is in personal.js, in the same order.
+export const LEVELS = [
+  { title: 'Canciones de dos acordes', adds: ['A', 'D', 'G'] },
+  { title: 'Canciones de tres acordes', adds: ['C'] },
+  { title: 'Canciones con más ritmo', adds: ['E'] },
+  { title: 'Canciones con acordes menores', adds: ['Em', 'Am'] },
+  { title: 'Canciones con cambios rápidos', adds: ['Dm'] },
+  { title: 'Canciones con el acorde más difícil', adds: ['F'] },
+];
 export const SONGS = [
   {
-    id: 'born-in-the-usa', video: 'EPhWR4d3FJQ', group: 0, title: 'Born in the U.S.A.', by: 'Bruce Springsteen', capo: 2, look: 'red stripes',
-    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/born-in-the-usa-chords-2020325',
-    tip: 'Solo dos acordes en toda la canción. Cada casilla dura dos compases.',
-    about: 'Un veterano de Vietnam vuelve a casa y se encuentra sin trabajo y sin nadie que le ayude. El estribillo suena a himno, pero la letra es una queja amarga.',
-    sections: [['Intro', 'A A D D'], ['Estrofa 1', 'A A D D'], ['Estribillo', 'A A D D'], ['Estrofa 2', 'A A D D'], ['Estribillo'], ['Estrofa 3', 'A A D D'], ['Instrumental', 'A A D D'], ['Estrofa 4', 'A A D D'], ['Instrumental'], ['Estrofa 5', 'A A D D'], ['Estribillo'], ['Estribillo'], ['Final', 'A A D D A']],
-  },
-  {
-    id: 'hungry-heart', video: 'boJhWtw-6Gg', group: 0, title: 'Hungry Heart', by: 'Bruce Springsteen', capo: 1, look: 'blue dots',
-    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/hungry-heart-chords-784557',
-    tip: 'Los mismos cuatro acordes dan vueltas todo el rato. En el disco, antes de la estrofa 3 hay un solo en otro tono, con acordes difíciles: aquí nos lo saltamos.',
-    about: 'Un hombre sale un día de casa, deja a su familia y no vuelve. Y es que, por mucho que uno corra, siempre le falta algo.',
-    sections: [['Intro', 'C Am Dm G C Am Dm G'], ['Estrofa 1', 'C Am Dm G C Am Dm G'], ['Estribillo', 'C Am Dm G C Am Dm G'], ['Enlace', 'C Am Dm G'], ['Estrofa 2', 'C Am Dm G C Am Dm G'], ['Estribillo'], ['Estrofa 3', 'C Am Dm G C Am Dm G'], ['Estribillo'], ['Estribillo'], ['Final', 'C Am Dm G C']],
-  },
-  {
-    id: 'the-river', video: 'y7BUXRsTbvI', group: 0, title: 'The River', by: 'Bruce Springsteen', look: 'honey waves',
-    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/the-river-chords-344754',
-    tip: 'Un compás por acorde. Arpegia suave las estrofas y rasguea el estribillo.',
-    about: 'Una pareja muy joven se casa deprisa porque ella está embarazada. El trabajo se acaba y el río al que iban de novios les recuerda lo que soñaban ser.',
-    sections: [['Intro', 'Em G D C Am G C C'], ['Estrofa', 'Em G D C Em G C G C C G Em Am Am G C'], ['Estribillo', 'Em C D G Em C D C'], ['Estrofa'], ['Estribillo'], ['Solo de armónica', 'Em G D C Em G C G C C G Em Am Am G C'], ['Estrofa'], ['Estrofa'], ['Estribillo'], ['Estribillo'], ['Final', 'Em C D G Em C D C Em C D G Em C D C']],
-  },
-  {
-    id: 'dancing-in-the-dark', video: '129kuDCQtHs', group: 0, title: 'Dancing in the Dark', by: 'Bruce Springsteen', capo: 4, look: 'ink rays',
-    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/dancing-in-the-dark-chords-1087212',
-    tip: 'Pasar de {G} a {Em} es casi toda la canción. Empieza por coger soltura con ese cambio.',
-    about: 'Alguien harto de sí mismo y de su rutina busca una chispa que lo ponga otra vez en marcha.',
-    sections: [['Intro', 'G Em G Em G Em G Em'], ['Estrofa', 'G Em G Em G Em G Em C Am C Am G Em G Em D'], ['Estribillo', 'D C Am C Am G'], ['Estrofa'], ['Estribillo'], ['Puente', 'Em G C D Em G C D'], ['Estrofa'], ['Último estribillo', 'D C Am C Am D D C Am C Am G'], ['Final', 'C Am G C Am G']],
-  },
-  {
-    id: 'cumpleanos-feliz', group: 2, title: 'Cumpleaños feliz', by: `Para ${NAME}`, look: 'blue rays',
-    tip: 'Tres tiempos por compás, como un vals.',
-    lines: ['Cumple[G]años fe[D]liz,', 'cumple[D]años fe[G]liz,', `te de[G]seamos, [C]${NAME},`, 'cumple[G]años [D]fe[G]liz.'],
-  },
-  {
-    id: 'pay-me-my-money-down', video: 'LM1aeZlzIGU', group: 1, title: 'Pay Me My Money Down', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'honey stripes',
+    id: 'pay-me-my-money-down', video: 'LM1aeZlzIGU', level: 0, title: 'Pay Me My Money Down', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'red stripes',
     tip: 'Una canción de estibadores con dos acordes. Tócala con ganas.',
     text: `
 # Estribillo
@@ -73,41 +49,258 @@ pay me my [G]money down. | págame mi dinero.
 `,
   },
   {
-    id: 'o-mary-dont-you-weep', video: 'tebjshm7f_I', group: 1, title: 'O Mary, Don’t You Weep', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'ink dots',
-    tip: 'Muy buena para practicar el cambio de {Am} a {E}, que sale en mil canciones.',
+    id: 'clementine', video: '0OiBQeHtAE8', level: 0, title: 'Oh My Darling, Clementine', by: 'Tradicional. También la grabó Pete Seeger', look: 'blue dots',
+    tip: 'Solo dos acordes y tres tiempos por compás. Del Oeste, para empezar con buen pie.',
     text: `
 # Estrofa 1
-[Am]If I could I [E]surely would | Si pudiera, de verdad que lo haría:
-stand on the rock where [Am]Moses stood. | subirme a la roca donde estuvo Moisés.
-[Dm]Pharaoh’s army got [Am]drownded, | El ejército del faraón se ahogó.
-[E]O Mary, don’t you [Am]weep. | Oh, María, no llores.
+In a [G]cavern, in a canyon, | En una cueva, en un cañón,
+excavating for a [D]mine, | excavando una mina,
+dwelt a [D]miner, forty-[G]niner, | vivía un minero del cuarenta y nueve
+and his [D]daughter Clemen[G]tine. | con su hija Clementine.
 # Estribillo
-[Am]O Mary, don’t you [E]weep, don’t you mourn, | Oh, María, no llores, no te lamentes,
-O Mary, don’t you [Am]weep, don’t you mourn. | oh, María, no llores, no te lamentes.
-[Dm]Pharaoh’s army got [Am]drownded, | El ejército del faraón se ahogó.
-[E]O Mary, don’t you [Am]weep. | Oh, María, no llores.
+Oh my [G]darling, oh my darling, | Ay, mi vida, ay, mi vida,
+oh my darling Clemen[D]tine, | ay, mi vida, Clementine,
+you are [D]lost and gone for[G]ever, | te he perdido para siempre,
+dreadful [D]sorry, Clemen[G]tine. | cuánto lo siento, Clementine.
 # Estrofa 2
-[Am]Mary wore three [E]links of chain, | María llevaba tres eslabones de cadena
-every link was [Am]Jesus’ name. | y en cada uno, el nombre de Jesús.
-[Dm]Pharaoh’s army got [Am]drownded, | El ejército del faraón se ahogó.
-[E]O Mary, don’t you [Am]weep. | Oh, María, no llores.
+Light she [G]was and like a fairy, | Era ligera como un hada
+and her shoes were number [D]nine; | y calzaba un número enorme;
+herring [D]boxes without [G]topses, | unas cajas de arenques sin tapa
+sandals [D]were for Clemen[G]tine. | eran las sandalias de Clementine.
 = Estribillo
 # Estrofa 3
-[Am]One of these nights, a[E]bout twelve o’clock, | Una noche de estas, a eso de las doce,
-this old world’s going to [Am]reel and rock. | este viejo mundo se va a tambalear.
-[Dm]Pharaoh’s army got [Am]drownded, | El ejército del faraón se ahogó.
-[E]O Mary, don’t you [Am]weep. | Oh, María, no llores.
+Drove she [G]ducklings to the water | Llevaba los patitos al agua
+every morning just at [D]nine, | cada mañana a las nueve,
+hit her [D]foot against a [G]splinter, | tropezó con una astilla
+fell in[D]to the foaming [G]brine. | y se cayó al agua espumosa.
 = Estribillo
 # Estrofa 4
-[Am]God gave Noah the [E]rainbow sign: | Dios le dio a Noé la señal del arcoíris:
-no more water, but [Am]fire next time. | no habrá más agua; la próxima vez, fuego.
-[Dm]Pharaoh’s army got [Am]drownded, | El ejército del faraón se ahogó.
-[E]O Mary, don’t you [Am]weep. | Oh, María, no llores.
+Ruby [G]lips above the water, | Labios de rubí sobre el agua
+blowing bubbles soft and [D]fine; | soplando burbujas finas;
+but a[D]las, I was no [G]swimmer, | pero, ay, yo no sabía nadar,
+so I [D]lost my Clemen[G]tine. | y así perdí a mi Clementine.
 = Estribillo
 `,
   },
   {
-    id: 'jesse-james', video: 'Hn9hr0RbFCU', group: 1, title: 'Jesse James', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', capo: 3, look: 'red dots',
+    id: 'born-in-the-usa', video: 'EPhWR4d3FJQ', level: 0, title: 'Born in the U.S.A.', by: 'Bruce Springsteen', capo: 2, look: 'honey waves',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/born-in-the-usa-chords-2020325',
+    tip: 'Solo dos acordes en toda la canción. Cada casilla dura dos compases.',
+    about: 'Un veterano de Vietnam vuelve a casa y se encuentra sin trabajo y sin nadie que le ayude. El estribillo suena a himno, pero la letra es una queja amarga.',
+    sections: [['Intro', 'A A D D'], ['Estrofa 1', 'A A D D'], ['Estribillo', 'A A D D'], ['Estrofa 2', 'A A D D'], ['Estribillo'], ['Estrofa 3', 'A A D D'], ['Instrumental', 'A A D D'], ['Estrofa 4', 'A A D D'], ['Instrumental'], ['Estrofa 5', 'A A D D'], ['Estribillo'], ['Estribillo'], ['Final', 'A A D D A']],
+  },
+  {
+    id: 'jacobs-ladder', video: 'f6wZU5IaZSc', level: 1, title: 'Jacob’s Ladder', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'ink rays',
+    tip: 'Muy lenta al principio. En el disco va subiendo de tono en cada vuelta; aquí te quedas en el mismo.',
+    text: `
+# Estrofa 1
+[G]We are climbing [C]Jacob’s [G]ladder, | Subimos la escalera de Jacob,
+[D]we are climbing Jacob’s [G]ladder, | Subimos la escalera de Jacob,
+[G]We are climbing [C]Jacob’s [G]ladder, | Subimos la escalera de Jacob,
+[G]soldiers [D]of the [G]cross. | soldados de la cruz.
+# Estrofa 2
+[G]Every rung goes [C]higher, [G]higher, | Cada peldaño va más arriba,
+[D]every rung goes higher, [G]higher, | Cada peldaño va más arriba,
+[G]Every rung goes [C]higher, [G]higher, | Cada peldaño va más arriba,
+[G]soldiers [D]of the [G]cross. | soldados de la cruz.
+# Estrofa 3
+[G]Sinner, do you [C]love my [G]Jesus, | Pecador, ¿amas a mi Jesús?
+[D]sinner, do you love my [G]Jesus, | Pecador, ¿amas a mi Jesús?
+[G]Sinner, do you [C]love my [G]Jesus, | Pecador, ¿amas a mi Jesús?
+[G]soldiers [D]of the [G]cross. | soldados de la cruz.
+# Estrofa 4
+[G]If you love him, [C]why not [G]serve him, | Si lo amas, ¿por qué no lo sirves?
+[D]if you love him, why not [G]serve him, | Si lo amas, ¿por qué no lo sirves?
+[G]If you love him, [C]why not [G]serve him, | Si lo amas, ¿por qué no lo sirves?
+[G]soldiers [D]of the [G]cross. | soldados de la cruz.
+= Estrofa 1
+`,
+  },
+  {
+    id: 'cumpleanos-feliz', level: 1, title: 'Cumpleaños feliz', by: `Para ${NAME}`, look: 'green checks',
+    tip: 'Tres tiempos por compás, como un vals.',
+    lines: ['Cumple[G]años fe[D]liz,', 'cumple[D]años fe[G]liz,', `te de[G]seamos, [C]${NAME},`, 'cumple[G]años [D]fe[G]liz.'],
+  },
+  {
+    id: 'the-saints', video: 'i6eKkirEcgE', level: 1, title: 'When the Saints Go Marching In', by: 'Tradicional. Springsteen la grabó en directo en Dublín', look: 'red dots',
+    tip: 'Tres acordes. Él la toca muy lenta; tú, como te pida el cuerpo.',
+    text: `
+# Estrofa 1
+Oh, when the [G]saints go marching in, | Oh, cuando los santos entren desfilando,
+oh, when the saints go marching [D]in, | oh, cuando los santos entren desfilando,
+oh Lord, I [G]want to be in that [C]number | oh, Señor, quiero estar entre ellos
+when the [G]saints go [D]marching [G]in. | cuando los santos entren desfilando.
+# Estrofa 2
+Oh, when the [G]sun refuse to shine, | Oh, cuando el sol se niegue a brillar,
+oh, when the sun refuse to [D]shine, | oh, cuando el sol se niegue a brillar,
+oh Lord, I [G]want to be in that [C]number | oh, Señor, quiero estar entre ellos
+when the [G]sun re[D]fuse to [G]shine. | cuando el sol se niegue a brillar.
+# Estrofa 3
+Oh, when the [G]moon turns red with blood, | Oh, cuando la luna se tiña de sangre,
+oh, when the moon turns red with [D]blood, | oh, cuando la luna se tiña de sangre,
+oh Lord, I [G]want to be in that [C]number | oh, Señor, quiero estar entre ellos
+when the [G]moon turns [D]red with [G]blood. | cuando la luna se tiña de sangre.
+# Estrofa 4
+Oh, when the [G]trumpet sounds its call, | Oh, cuando suene la trompeta,
+oh, when the trumpet sounds its [D]call, | oh, cuando suene la trompeta,
+oh Lord, I [G]want to be in that [C]number | oh, Señor, quiero estar entre ellos
+when the [G]trumpet [D]sounds its [G]call. | cuando suene la trompeta.
+= Estrofa 1
+`,
+  },
+  {
+    id: 'red-river-valley', video: 'TM54-ZRd-9k', level: 1, title: 'Red River Valley', by: 'Tradicional. También la grabó Woody Guthrie', look: 'blue waves',
+    tip: 'Una de vaqueros, tranquila, para tocar junto al fuego.',
+    text: `
+# Estrofa 1
+From this [G]valley they say you are going, | Dicen que te marchas de este valle.
+we will miss your bright eyes and sweet [D]smile, | Echaremos de menos tus ojos brillantes y tu dulce sonrisa,
+for they [G]say you are taking the [C]sunshine | porque dicen que te llevas el sol
+that has [D]brightened our pathway a[G]while. | que alumbró un tiempo nuestro camino.
+# Estribillo
+Come and [G]sit by my side if you love me, | Ven y siéntate a mi lado si me quieres,
+do not hasten to bid me a[D]dieu, | no tengas prisa por decirme adiós.
+but re[G]member the Red River [C]Valley | Recuerda siempre el valle del río Rojo
+and the [D]cowboy who loved you so [G]true. | y al vaquero que tanto te quiso.
+# Estrofa 2
+Won’t you [G]think of the valley you’re leaving? | ¿No piensas en el valle que dejas?
+Oh, how lonely, how sad it will [D]be. | Ay, qué solo y qué triste se quedará.
+Oh, [G]think of the fond heart you’re [C]breaking | Piensa en el corazón que estás rompiendo
+and the [D]grief you are causing to [G]me. | y en la pena que me das.
+= Estribillo
+# Estrofa 3
+I have [G]promised you, darling, that never | Te he prometido, cariño, que nunca
+will a word from my lips cause you [D]pain, | te hará daño una palabra mía,
+and my [G]life, it will be yours for[C]ever | y mi vida será tuya para siempre
+if you [D]only will love me a[G]gain. | si me vuelves a querer.
+= Estribillo
+`,
+  },
+  {
+    id: 'oh-susanna', video: 'bdQSGjHOp7Y', level: 1, title: 'Oh! Susanna', by: 'Stephen Foster, 1848. También la grabó James Taylor', look: 'honey rays',
+    tip: 'Alegre y saltarina. La letra es un disparate, así que cántala sin vergüenza.',
+    text: `
+# Estrofa 1
+I [G]come from Alabama | Vengo de Alabama
+with my banjo on my [D]knee, | con el banjo en la rodilla,
+I’m [G]going to Louisiana, | voy camino de Luisiana
+my true love [D]for to [G]see. | a ver a mi amor.
+It [G]rained all night the day I left, | Llovió toda la noche el día que salí,
+the weather it was [D]dry; | hacía un tiempo seco;
+the [G]sun so hot I froze to death, | con tanto sol me morí de frío;
+Susanna, [D]don’t you [G]cry. | Susanna, no llores.
+# Estribillo
+[C]Oh, Susanna, | Oh, Susanna,
+oh, [G]don’t you cry for [D]me, | no llores por mí,
+I [G]come from Alabama | que vengo de Alabama
+with my banjo [D]on my [G]knee. | con el banjo en la rodilla.
+# Estrofa 2
+I [G]had a dream the other night | Tuve un sueño la otra noche
+when everything was [D]still; | cuando todo estaba en calma;
+I [G]thought I saw Susanna | me pareció ver a Susanna
+a-coming [D]down the [G]hill. | bajando la colina.
+The [G]buckwheat cake was in her mouth, | Llevaba una torta en la boca
+the tear was in her [D]eye; | y una lágrima en el ojo;
+says [G]I, “I’m coming from the South, | le dije: «Vengo del sur,
+Susanna, [D]don’t you [G]cry.” | Susanna, no llores».
+= Estribillo
+`,
+  },
+  {
+    id: 'down-by-the-riverside', video: 'tnpujEb8QbE', level: 1, title: 'Down by the Riverside', by: 'Tradicional. También la grabó Sister Rosetta Tharpe', look: 'ink checks',
+    tip: 'Pide palmas. Marca fuerte los golpes 2 y 4.',
+    text: `
+# Estrofa 1
+Gonna [G]lay down my burden | Voy a dejar mi carga
+down by the riverside, | a la orilla del río,
+[D]down by the riverside, | a la orilla del río,
+[G]down by the riverside. | a la orilla del río.
+Gonna lay down my burden | Voy a dejar mi carga
+down by the riverside | a la orilla del río
+and [D]study war no [G]more. | y no pensaré más en la guerra.
+# Estribillo
+I ain’t gonna [C]study war no more, | No pensaré más en la guerra,
+[G]study war no more, | no más guerra,
+[D]study war no [G]more. | no más guerra.
+I ain’t gonna [C]study war no more, | No pensaré más en la guerra,
+[G]study war no more, | no más guerra,
+[D]study war no [G]more. | no más guerra.
+# Estrofa 2
+Gonna [G]lay down my sword and shield | Voy a dejar la espada y el escudo
+down by the riverside, | a la orilla del río,
+[D]down by the riverside, | a la orilla del río,
+[G]down by the riverside. | a la orilla del río.
+Gonna lay down my sword and shield | Voy a dejar la espada y el escudo
+down by the riverside | a la orilla del río
+and [D]study war no [G]more. | y no pensaré más en la guerra.
+= Estribillo
+# Estrofa 3
+Gonna [G]put on my long white robe | Voy a ponerme la túnica blanca
+down by the riverside, | a la orilla del río,
+[D]down by the riverside, | a la orilla del río,
+[G]down by the riverside. | a la orilla del río.
+Gonna put on my long white robe | Voy a ponerme la túnica blanca
+down by the riverside | a la orilla del río
+and [D]study war no [G]more. | y no pensaré más en la guerra.
+= Estribillo
+`,
+  },
+  {
+    id: 'midnight-special', video: 'WmYb_Aoc6uA', level: 1, title: 'Midnight Special', by: 'Tradicional. También la grabó la Creedence', look: 'green stripes',
+    tip: 'La cantaban los presos: el Midnight Special era un tren, y su luz traía suerte.',
+    text: `
+# Estrofa 1
+Well, you [C]get up in the morning | Te levantas por la mañana
+when the ding-dong [G]rings, | cuando suena la campana,
+you [D]look at the table, | miras la mesa
+see the same damn [G]thing. | y ves la misma porquería de siempre.
+There’s a [C]knife and fork on the table, | Hay cuchillo y tenedor en la mesa
+nothing in my [G]pan, | y nada en mi plato,
+and if you [D]say a thing about it, | y si dices algo,
+you’re in trouble with the [G]man. | te las ves con el guardia.
+# Estribillo
+Let the Mid[C]night Special | Que el Midnight Special
+shine her light on [G]me, | me ilumine con su luz,
+let the Mid[D]night Special | que el Midnight Special
+shine her ever-loving light on [G]me. | me ilumine con su luz de amor eterno.
+# Estrofa 2
+Yonder [C]comes Miss Rosie. | Por ahí viene Miss Rosie.
+How in the world do you [G]know? | ¿Y cómo lo sabes?
+I can [D]tell her by her apron | La conozco por el delantal
+and the dress she [G]wore. | y por el vestido que llevaba.
+Um[C]brella on her shoulder, | El paraguas al hombro,
+piece of paper in her [G]hand, | un papel en la mano;
+she’s [D]come to tell the governor: | viene a decirle al gobernador:
+“Turn loose my [G]man.” | «Suelte a mi hombre».
+= Estribillo
+# Estrofa 3
+If you [C]ever go to Houston, | Si alguna vez vas a Houston,
+well, you better walk [G]right, | más vale que andes derecho,
+you [D]better not stagger, | que no vayas dando tumbos
+you better not [G]fight, | ni te metas en peleas,
+or the [C]sheriff will arrest you | o te detendrá el sheriff
+and he’ll carry you [G]down, | y te llevará con él,
+and you can [D]bet your bottom dollar | y puedes apostar lo que quieras
+you’re Sugar Land [G]bound. | a que acabas en la cárcel de Sugar Land.
+= Estribillo
+`,
+  },
+  {
+    id: 'ring-of-fire', video: '5WyLhwYFgmk', level: 1, title: 'Ring of Fire', by: 'Johnny Cash', look: 'red waves',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/johnny-cash/ring-of-fire-chords-63352',
+    tip: 'Los cambios van cortos y seguidos, siempre entre los mismos tres.',
+    about: 'Enamorarse es como caer en un círculo de fuego: cuanto más hondo caes, más quema.',
+    sections: [['Intro', 'G C G G D G'], ['Estrofa 1', 'G C G C G D G D G C G C G D G'], ['Estribillo', 'D C G D C G D G D G'], ['Trompetas', 'G C G G D G G C G G D G'], ['Estribillo'], ['Estrofa 2', 'C G C G D G D G C G C G D G'], ['Estribillo'], ['Último estribillo', 'D C G D C G D G D G D G D G']],
+  },
+  {
+    id: 'blowin-in-the-wind', video: 'MMFj8uDubsE', level: 1, title: 'Blowin’ in the Wind', by: 'Bob Dylan', capo: 7, look: 'blue rays',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/bob-dylan/blowin-in-the-wind-chords-14835',
+    tip: 'Tres acordes que se turnan. Rasguea seguido y canta por encima.',
+    about: 'Una lista de preguntas sobre la guerra y la libertad. La respuesta, dice, anda por ahí, en el aire.',
+    sections: [['Estrofa', 'G C D G C G G C D G C D G C D G C G'], ['Estribillo', 'C D G C D G'], ['Armónica', 'C D G C C D G'], ['Estrofa'], ['Estribillo'], ['Armónica'], ['Estrofa'], ['Estribillo'], ['Armónica']],
+  },
+  {
+    id: 'jesse-james', video: 'Hn9hr0RbFCU', level: 2, title: 'Jesse James', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', capo: 3, look: 'honey checks',
     tip: 'Una de forajidos. El Mr. Howard de la letra es el propio Jesse, que vivía escondido con ese nombre.',
     text: `
 # Estrofa 1
@@ -151,7 +344,7 @@ could take Jesse [A]James when a[D]live. | capaz de coger vivo a Jesse James.
 `,
   },
   {
-    id: 'john-henry', video: 'bqxjHzff-Qo', group: 1, title: 'John Henry', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', capo: 3, look: 'blue stripes',
+    id: 'john-henry', video: 'bqxjHzff-Qo', level: 2, title: 'John Henry', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', capo: 3, look: 'ink stripes',
     tip: 'Un obrero del ferrocarril reta a una máquina de vapor. Rasguea seco, como martillazos.',
     text: `
 # Estrofa 1
@@ -193,7 +386,78 @@ he [D]laid down his [A]hammer and he [D]died. | soltó el martillo y murió.
 `,
   },
   {
-    id: 'shenandoah', video: 'fKI5_IRVeDM', group: 1, title: 'Shenandoah', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'blue waves',
+    id: 'bad-moon-rising', video: 'zUQiUFZ5RDw', level: 2, title: 'Bad Moon Rising', by: 'Creedence Clearwater Revival', look: 'green dots',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/creedence-clearwater-revival/bad-moon-rising-chords-15892',
+    tip: 'El trío {D}, {A}, {G} va deprisa. Empieza lento y ve subiendo.',
+    about: 'Suena a fiesta, pero avisa de todo lo malo que se acerca: tormentas, ríos desbordados y mala luna. Mejor no salir esta noche.',
+    sections: [['Intro', 'D A G D D'], ['Estrofa 1', 'D A G D D A G D D A G D D A G D'], ['Estribillo', 'G D A G D'], ['Estrofa 2', 'D A G D D A G D D A G D D A G D'], ['Estribillo'], ['Solo', 'D A G D D D A G D D G G D D A G D D'], ['Estrofa 3', 'D A G D D A G D D A G D D A G D'], ['Estribillo'], ['Estribillo']],
+  },
+  {
+    id: 'glory-days', video: '6vQpW9XRiyM', level: 2, title: 'Glory Days', by: 'Bruce Springsteen', look: 'red rays',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/glory-days-chords-792494',
+    tip: 'Todo el peso está en pasar de {A} a {D}. El {E} avisa de que viene el estribillo.',
+    about: 'Dos viejos conocidos se encuentran en un bar y acaban hablando de sus tiempos de gloria. Los buenos ratos pasan en un guiño.',
+    sections: [['Intro', 'A D A D A D A D'], ['Estrofa 1', 'A D A D A D A D E D E D E'], ['Estribillo', 'A D A D A E A D'], ['Estrofa 2', 'A D A D A D A D E D E D E'], ['Estribillo'], ['Enlace', 'E E D E'], ['Estrofa 3', 'A D A D A D A D E D E D E'], ['Estribillo'], ['Estribillo'], ['Final', 'A D A D A']],
+  },
+  {
+    id: 'amazing-grace', video: 'JLCBdce1KB8', level: 3, title: 'Amazing Grace', by: 'Tradicional, con letra de John Newton. También la grabó Johnny Cash', look: 'blue checks',
+    tip: 'Tres tiempos por compás, sin prisa.',
+    text: `
+# Estrofa 1
+A[G]mazing grace, how [C]sweet the [G]sound | Gracia asombrosa, qué dulce sonido
+that saved a wretch like [D]me. | el que salvó a un desdichado como yo.
+I [G]once was lost, but [C]now am [G]found, | Estuve perdido, pero me han encontrado;
+was [Em]blind, but [D]now I [G]see. | estaba ciego, pero ahora veo.
+# Estrofa 2
+’Twas [G]grace that taught my [C]heart to [G]fear, | Fue la gracia la que enseñó a mi corazón a temer
+and grace my fears re[D]lieved. | y la que alivió mis temores.
+How [G]precious did that [C]grace ap[G]pear | Qué valiosa me pareció esa gracia
+the [Em]hour I [D]first be[G]lieved. | en el momento en que creí.
+# Estrofa 3
+Through [G]many dangers, [C]toils and [G]snares | Muchos peligros, fatigas y trampas
+I have already [D]come. | he superado ya.
+’Tis [G]grace hath brought me [C]safe thus [G]far, | La gracia me ha traído a salvo hasta aquí
+and [Em]grace will [D]lead me [G]home. | y la gracia me llevará a casa.
+# Estrofa 4
+When [G]we’ve been there ten [C]thousand [G]years, | Cuando llevemos allí diez mil años,
+bright shining as the [D]sun, | brillando como el sol,
+we’ve [G]no less days to [C]sing God’s [G]praise | nos quedarán los mismos días para cantar a Dios
+than [Em]when we [D]first be[G]gun. | que cuando empezamos.
+`,
+  },
+  {
+    id: 'this-little-light-of-mine', video: 'R0qAYq1GVec', level: 3, title: 'This Little Light of Mine', by: 'Tradicional. Springsteen la grabó en directo en Dublín', look: 'honey stripes',
+    tip: 'Una sola estrofa que va cambiando. El {Em} sale solo una vez por vuelta.',
+    text: `
+# Estrofa 1
+[G]This little light of mine, | Esta lucecita mía,
+I’m gonna let it shine. | voy a dejar que brille.
+[C]This little light of mine, | Esta lucecita mía,
+[G]I’m gonna let it shine. | voy a dejar que brille.
+[G]This little light of mine, | Esta lucecita mía,
+I’m gonna [Em]let it shine, | voy a dejar que brille,
+let it [G]shine, let it [D]shine, let it [G]shine. | que brille, que brille, que brille.
+# Estrofa 2
+[G]Everywhere I go, | Allá donde vaya,
+I’m gonna let it shine. | voy a dejar que brille.
+[C]Everywhere I go, | Allá donde vaya,
+[G]I’m gonna let it shine. | voy a dejar que brille.
+[G]Everywhere I go, | Allá donde vaya,
+I’m gonna [Em]let it shine, | voy a dejar que brille,
+let it [G]shine, let it [D]shine, let it [G]shine. | que brille, que brille, que brille.
+# Estrofa 3
+[G]All through the night, | Durante toda la noche,
+I’m gonna let it shine. | voy a dejar que brille.
+[C]All through the night, | Durante toda la noche,
+[G]I’m gonna let it shine. | voy a dejar que brille.
+[G]All through the night, | Durante toda la noche,
+I’m gonna [Em]let it shine, | voy a dejar que brille,
+let it [G]shine, let it [D]shine, let it [G]shine. | que brille, que brille, que brille.
+= Estrofa 1
+`,
+  },
+  {
+    id: 'shenandoah', video: 'fKI5_IRVeDM', level: 3, title: 'Shenandoah', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'ink dots',
     tip: 'Lenta y con mucho aire. Deja sonar cada acorde hasta el siguiente.',
     text: `
 # Estrofa 1
@@ -223,34 +487,151 @@ a[G]cross the [D]wide Mis[G]souri. | al otro lado del ancho Misuri.
 `,
   },
   {
-    id: 'the-saints', video: 'i6eKkirEcgE', group: 1, title: 'When the Saints Go Marching In', by: 'Tradicional. Springsteen la grabó en directo en Dublín', look: 'honey rays',
-    tip: 'Tres acordes. Él la toca muy lenta; tú, como te pida el cuerpo.',
+    id: 'knockin-on-heavens-door', video: 'rm9coqlk8fY', level: 3, title: 'Knockin’ on Heaven’s Door', by: 'Bob Dylan', look: 'green waves',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/bob-dylan/knockin-on-heavens-door-chords-66559',
+    tip: 'Dos vueltas que se alternan: una acaba en {Am} y la otra, en {C}.',
+    about: 'Un sheriff malherido se despide. Ya no necesita la placa ni las pistolas: está llamando a las puertas del cielo.',
+    sections: [['Intro', 'G D Am G D C G D Am G D C'], ['Estrofa 1', 'G D Am G D C G D Am G D C'], ['Estribillo', 'G D Am G D C G D Am G D C'], ['Estrofa 2', 'G D Am G D C G D Am G D C'], ['Estribillo'], ['Final', 'G D Am G']],
+  },
+  {
+    id: 'stand-by-me', video: 'pKtLNYNWbBw', level: 3, title: 'Stand by Me', by: 'Ben E. King', capo: 2, look: 'red checks',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/ben-e-king/stand-by-me-chords-1724608',
+    tip: 'La misma rueda de ocho compases de principio a fin. Una casilla, un compás.',
+    about: 'Aunque se haga de noche o se hundan las montañas, no hay miedo si te quedas a mi lado.',
+    sections: [['Intro', 'G G Em Em C D G G'], ['Estrofa 1', 'G G Em Em C D G G G G Em Em C D G G'], ['Estribillo', 'G G Em Em C D G G'], ['Estrofa 2', 'G G Em Em C D G G G G Em Em C D G G'], ['Estribillo'], ['Solo', 'G G Em Em C D G G G G Em Em C D G G'], ['Estribillo'], ['Estribillo']],
+  },
+  {
+    id: 'im-on-fire', video: 'lrpXArn3hII', level: 3, title: 'I’m on Fire', by: 'Bruce Springsteen', look: 'blue stripes',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/im-on-fire-chords-703641',
+    tip: 'Suave y sin prisa, casi en voz baja. Mejor con los dedos que con púa. El disco lleva la cejilla en el traste 9, así que aquí suena más grave.',
+    about: 'Un deseo que no le deja dormir. Se despierta de noche empapado en sudor y solo ella puede apagar ese fuego.',
+    sections: [['Intro', 'G Em G Em'], ['Estrofa 1', 'G C Em C D G'], ['Estrofa 2', 'G C Em C D G'], ['Instrumental', 'G Em G Em'], ['Puente', 'G C Em D C'], ['Estrofa 3', 'G C Em C D G'], ['Final', 'C D G C D G']],
+  },
+  {
+    id: 'heart-of-gold', video: 'c7eB7Wns1-M', level: 3, title: 'Heart of Gold', by: 'Neil Young', look: 'honey dots',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/neil-young/heart-of-gold-chords-56555',
+    tip: 'Marca bien el primer golpe de cada acorde. Donde la hoja pone Em7, vale el {Em} de siempre.',
+    about: 'Un hombre que lo ha recorrido todo buscando un corazón de oro nota que se está haciendo mayor.',
+    sections: [['Intro', 'Em D Em'], ['Armónica', 'Em C D G Em C D G Em C D G Em D Em'], ['Estrofa 1', 'Em C D G Em C D G Em C D G Em G C G Em G C G'], ['Armónica'], ['Estrofa 2', 'Em C D G Em C D G Em C D G Em G C G Em G C G'], ['Solo de armónica', 'Em C D G Em C D G Em C D G'], ['Final', 'Em D Em Em D Em Em D Em Em G C G']],
+  },
+  {
+    id: 'we-shall-overcome', video: 'KmLf6I6LMCI', level: 3, title: 'We Shall Overcome', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'ink waves',
+    tip: 'Lenta y solemne. Los cambios caen juntos, así que respira entre frase y frase.',
     text: `
 # Estrofa 1
-Oh, when the [G]saints go marching in, | Oh, cuando los santos entren desfilando,
-oh, when the saints go marching [D]in, | oh, cuando los santos entren desfilando,
-oh Lord, I [G]want to be in that [C]number | oh, Señor, quiero estar entre ellos
-when the [G]saints go [D]marching [G]in. | cuando los santos entren desfilando.
+[G]We shall [C]over[G]come, | Venceremos,
+we shall [C]over[G]come, | Venceremos,
+we shall [C]over[Em]come some[D]day. | Venceremos algún día.
+# Estribillo
+Oh, [C]deep in my [G]heart | En el fondo de mi corazón
+I [C]do be[Em]lieve | lo creo de verdad:
+we shall [C]over[G]come some[D]day[G]. | venceremos algún día.
 # Estrofa 2
-Oh, when the [G]sun refuse to shine, | Oh, cuando el sol se niegue a brillar,
-oh, when the sun refuse to [D]shine, | oh, cuando el sol se niegue a brillar,
-oh Lord, I [G]want to be in that [C]number | oh, Señor, quiero estar entre ellos
-when the [G]sun re[D]fuse to [G]shine. | cuando el sol se niegue a brillar.
+[G]We’ll walk [C]hand in [G]hand, | Iremos de la mano,
+we’ll walk [C]hand in [G]hand, | Iremos de la mano,
+we’ll walk [C]hand in [Em]hand some[D]day. | Iremos de la mano algún día.
+= Estribillo
 # Estrofa 3
-Oh, when the [G]moon turns red with blood, | Oh, cuando la luna se tiña de sangre,
-oh, when the moon turns red with [D]blood, | oh, cuando la luna se tiña de sangre,
-oh Lord, I [G]want to be in that [C]number | oh, Señor, quiero estar entre ellos
-when the [G]moon turns [D]red with [G]blood. | cuando la luna se tiña de sangre.
-# Estrofa 4
-Oh, when the [G]trumpet sounds its call, | Oh, cuando suene la trompeta,
-oh, when the trumpet sounds its [D]call, | oh, cuando suene la trompeta,
-oh Lord, I [G]want to be in that [C]number | oh, Señor, quiero estar entre ellos
-when the [G]trumpet [D]sounds its [G]call. | cuando suene la trompeta.
+[G]We shall [C]live in [G]peace, | Viviremos en paz,
+we shall [C]live in [G]peace, | Viviremos en paz,
+we shall [C]live in [Em]peace some[D]day. | Viviremos en paz algún día.
+= Estribillo
 = Estrofa 1
+= Estribillo
 `,
   },
   {
-    id: 'rising-sun', video: 'yxrz00XSOAo', group: 2, title: 'House of the Rising Sun', by: 'Tradicional', look: 'red waves',
+    id: 'atlantic-city', video: 'M3eu1gW-bQ8', level: 3, title: 'Atlantic City', by: 'Bruce Springsteen', look: 'green rays',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/atlantic-city-chords-84414',
+    tip: 'La rueda {Em}, {G}, {C}, {G} se repite casi todo el rato. Lo distinto está en el puente.',
+    about: 'Un hombre con deudas se lleva a su chica a Atlantic City y acepta un encargo turbio. Todo muere, le dice, pero quizá algún día todo vuelva.',
+    sections: [['Estrofa 1', 'Em G C G Em G C G Em G C G Em G C G Em G C G Em G C G Em G C G Em G C D'], ['Estribillo', 'Em G C G Em G D Em Em G C G Em G C G'], ['Instrumental', 'Em G C G Em G C G'], ['Estrofa 2', 'Em G C G Em G C G Em G C G Em G C D'], ['Estribillo'], ['Instrumental 2', 'Em G C G Em G C G Em G C G Em G C D'], ['Puente', 'D C Em C D Em C Em C G C G C G C G C G D C'], ['Estrofa 3', 'Em G C G Em G C G Em G C G Em G C G'], ['Estribillo']],
+  },
+  {
+    id: 'o-mary-dont-you-weep', video: 'tebjshm7f_I', level: 4, title: 'O Mary, Don’t You Weep', by: 'Tradicional. Springsteen la grabó en las Seeger Sessions', look: 'red stripes',
+    tip: 'Muy buena para practicar el cambio de {Am} a {E}, que sale en mil canciones.',
+    text: `
+# Estrofa 1
+[Am]If I could I [E]surely would | Si pudiera, de verdad que lo haría:
+stand on the rock where [Am]Moses stood. | subirme a la roca donde estuvo Moisés.
+[Dm]Pharaoh’s army got [Am]drownded, | El ejército del faraón se ahogó.
+[E]O Mary, don’t you [Am]weep. | Oh, María, no llores.
+# Estribillo
+[Am]O Mary, don’t you [E]weep, don’t you mourn, | Oh, María, no llores, no te lamentes,
+O Mary, don’t you [Am]weep, don’t you mourn. | oh, María, no llores, no te lamentes.
+[Dm]Pharaoh’s army got [Am]drownded, | El ejército del faraón se ahogó.
+[E]O Mary, don’t you [Am]weep. | Oh, María, no llores.
+# Estrofa 2
+[Am]Mary wore three [E]links of chain, | María llevaba tres eslabones de cadena
+every link was [Am]Jesus’ name. | y en cada uno, el nombre de Jesús.
+[Dm]Pharaoh’s army got [Am]drownded, | El ejército del faraón se ahogó.
+[E]O Mary, don’t you [Am]weep. | Oh, María, no llores.
+= Estribillo
+# Estrofa 3
+[Am]One of these nights, a[E]bout twelve o’clock, | Una noche de estas, a eso de las doce,
+this old world’s going to [Am]reel and rock. | este viejo mundo se va a tambalear.
+[Dm]Pharaoh’s army got [Am]drownded, | El ejército del faraón se ahogó.
+[E]O Mary, don’t you [Am]weep. | Oh, María, no llores.
+= Estribillo
+# Estrofa 4
+[Am]God gave Noah the [E]rainbow sign: | Dios le dio a Noé la señal del arcoíris:
+no more water, but [Am]fire next time. | no habrá más agua; la próxima vez, fuego.
+[Dm]Pharaoh’s army got [Am]drownded, | El ejército del faraón se ahogó.
+[E]O Mary, don’t you [Am]weep. | Oh, María, no llores.
+= Estribillo
+`,
+  },
+  {
+    id: 'take-it-easy', video: '5igDtWadYms', level: 4, title: 'Take It Easy', by: 'Eagles', look: 'blue dots',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/eagles/take-it-easy-chords-14322',
+    tip: 'Alegre y a buen paso. La intro del disco lleva adornos; aquí va con acordes sencillos.',
+    about: 'Un hombre con siete mujeres en la cabeza intenta aflojar el ritmo y no volverse loco con el ruido de sus propias ruedas.',
+    sections: [['Intro', 'G C D G C D G'], ['Estrofa 1', 'G D C G D C G'], ['Estribillo 1', 'Em C G Am C Em C G C G Am C G'], ['Estrofa 2', 'G D C G D C G'], ['Estribillo 2', 'Em D C G Am C Em C G C G Am C G'], ['Solo', 'G D C G D C G Em D C G Am C Em D'], ['Estrofa 3', 'G D Am G D C G'], ['Estribillo 3', 'Em C G Am C Em C G C G Am C G'], ['Final', 'C G C G C G C G C Em']],
+  },
+  {
+    id: 'hungry-heart', video: 'boJhWtw-6Gg', level: 4, title: 'Hungry Heart', by: 'Bruce Springsteen', capo: 1, look: 'honey waves',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/hungry-heart-chords-784557',
+    tip: 'Los mismos cuatro acordes dan vueltas todo el rato. En el disco, antes de la estrofa 3 hay un solo en otro tono, con acordes difíciles: aquí nos lo saltamos.',
+    about: 'Un hombre sale un día de casa, deja a su familia y no vuelve. Y es que, por mucho que uno corra, siempre le falta algo.',
+    sections: [['Intro', 'C Am Dm G C Am Dm G'], ['Estrofa 1', 'C Am Dm G C Am Dm G'], ['Estribillo', 'C Am Dm G C Am Dm G'], ['Enlace', 'C Am Dm G'], ['Estrofa 2', 'C Am Dm G C Am Dm G'], ['Estribillo'], ['Estrofa 3', 'C Am Dm G C Am Dm G'], ['Estribillo'], ['Estribillo'], ['Final', 'C Am Dm G C']],
+  },
+  {
+    id: 'dancing-in-the-dark', video: '129kuDCQtHs', level: 4, title: 'Dancing in the Dark', by: 'Bruce Springsteen', capo: 4, look: 'ink rays',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/dancing-in-the-dark-chords-1087212',
+    tip: 'Pasar de {G} a {Em} es casi toda la canción. Empieza por coger soltura con ese cambio.',
+    about: 'Alguien harto de sí mismo y de su rutina busca una chispa que lo ponga otra vez en marcha.',
+    sections: [['Intro', 'G Em G Em G Em G Em'], ['Estrofa', 'G Em G Em G Em G Em C Am C Am G Em G Em D'], ['Estribillo', 'D C Am C Am G'], ['Estrofa'], ['Estribillo'], ['Puente', 'Em G C D Em G C D'], ['Estrofa'], ['Último estribillo', 'D C Am C Am D D C Am C Am G'], ['Final', 'C Am G C Am G']],
+  },
+  {
+    id: 'the-river', video: 'y7BUXRsTbvI', level: 4, title: 'The River', by: 'Bruce Springsteen', look: 'green checks',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/the-river-chords-344754',
+    tip: 'Un compás por acorde. Arpegia suave las estrofas y rasguea el estribillo.',
+    about: 'Una pareja muy joven se casa deprisa porque ella está embarazada. El trabajo se acaba y el río al que iban de novios les recuerda lo que soñaban ser.',
+    sections: [['Intro', 'Em G D C Am G C C'], ['Estrofa', 'Em G D C Em G C G C C G Em Am Am G C'], ['Estribillo', 'Em C D G Em C D C'], ['Estrofa'], ['Estribillo'], ['Solo de armónica', 'Em G D C Em G C G C C G Em Am Am G C'], ['Estrofa'], ['Estrofa'], ['Estribillo'], ['Estribillo'], ['Final', 'Em C D G Em C D C Em C D G Em C D C']],
+  },
+  {
+    id: 'country-roads', video: '1vrEljMfXYo', level: 5, title: 'Take Me Home, Country Roads', by: 'John Denver', capo: 2, look: 'red dots',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/john-denver/take-me-home-country-roads-chords-57606',
+    tip: 'Solo hay un {F} en toda la canción, en el puente. Una presa fácil para empezar.',
+    about: 'La carretera lo lleva de vuelta a casa, a las montañas de Virginia Occidental, y piensa que debería haber vuelto ayer.',
+    sections: [['Intro', 'G G'], ['Estrofa 1', 'G Em D C G G Em D C G'], ['Estribillo', 'G D Em C G D C G'], ['Estrofa 2', 'G Em D C G G Em D C G'], ['Estribillo'], ['Puente', 'Em D G C G D Em F C G D'], ['Estribillo'], ['Estribillo'], ['Final', 'D G D G']],
+  },
+  {
+    id: 'have-you-ever-seen-the-rain', video: 'u1V8YRJnr4Q', level: 5, title: 'Have You Ever Seen the Rain', by: 'Creedence Clearwater Revival', look: 'blue waves',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/creedence-clearwater-revival/have-you-ever-seen-the-rain-chords-56479',
+    tip: 'La estrofa es casi toda {C}: aprovecha para colocar bien el {F} del estribillo.',
+    about: 'Después de la calma siempre llega la tormenta. ¿Has visto alguna vez llover en un día de sol?',
+    sections: [['Intro', 'Am F C G C'], ['Estrofa 1', 'C C G C C C G C'], ['Estribillo', 'F G C Am F G C Am F G C'], ['Estrofa 2', 'C C G C C C G C'], ['Estribillo'], ['Último estribillo', 'F G C Am F G C Am F G C G C']],
+  },
+  {
+    id: 'waitin-on-a-sunny-day', video: 'TiCxqhu9cio', level: 5, title: 'Waitin’ on a Sunny Day', by: 'Bruce Springsteen', look: 'honey rays',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/bruce-springsteen/waitin-on-a-sunny-day-chords-84486',
+    tip: 'El {F} sale a menudo, pero siempre tienes tiempo de prepararlo. El solo del disco cambia de tono y nos lo saltamos.',
+    about: 'Está lloviendo aunque no haya nubes: se ha ido alguien. Pero todo irá bien, solo hay que esperar un día de sol.',
+    sections: [['Intro', 'C Am F C G'], ['Estrofa', 'C Am F C G C Am F C G'], ['Estribillo', 'C Am F C G'], ['Estrofa'], ['Estribillo'], ['Estrofa'], ['Estribillo'], ['Estribillo'], ['Final', 'C Am F C G C']],
+  },
+  {
+    id: 'rising-sun', video: 'yxrz00XSOAo', level: 5, title: 'House of the Rising Sun', by: 'Tradicional', look: 'ink checks',
     tip: 'Lo difícil es el {F}. Si se te resiste, practícalo en Acordes.',
     text: `
 # Estrofa 1
@@ -282,102 +663,15 @@ to [Am]wear that [E]ball and [Am]chain. | a llevar los grilletes.
 `,
   },
   {
-    id: 'midnight-special', video: 'WmYb_Aoc6uA', group: 2, title: 'Midnight Special', by: 'Tradicional. También la grabó la Creedence', look: 'ink stripes',
-    tip: 'La cantaban los presos: el Midnight Special era un tren, y su luz traía suerte.',
-    text: `
-# Estrofa 1
-Well, you [C]get up in the morning | Te levantas por la mañana
-when the ding-dong [G]rings, | cuando suena la campana,
-you [D]look at the table, | miras la mesa
-see the same damn [G]thing. | y ves la misma porquería de siempre.
-There’s a [C]knife and fork on the table, | Hay cuchillo y tenedor en la mesa
-nothing in my [G]pan, | y nada en mi plato,
-and if you [D]say a thing about it, | y si dices algo,
-you’re in trouble with the [G]man. | te las ves con el guardia.
-# Estribillo
-Let the Mid[C]night Special | Que el Midnight Special
-shine her light on [G]me, | me ilumine con su luz,
-let the Mid[D]night Special | que el Midnight Special
-shine her ever-loving light on [G]me. | me ilumine con su luz de amor eterno.
-# Estrofa 2
-Yonder [C]comes Miss Rosie. | Por ahí viene Miss Rosie.
-How in the world do you [G]know? | ¿Y cómo lo sabes?
-I can [D]tell her by her apron | La conozco por el delantal
-and the dress she [G]wore. | y por el vestido que llevaba.
-Um[C]brella on her shoulder, | El paraguas al hombro,
-piece of paper in her [G]hand, | un papel en la mano;
-she’s [D]come to tell the governor: | viene a decirle al gobernador:
-“Turn loose my [G]man.” | «Suelte a mi hombre».
-= Estribillo
-# Estrofa 3
-If you [C]ever go to Houston, | Si alguna vez vas a Houston,
-well, you better walk [G]right, | más vale que andes derecho,
-you [D]better not stagger, | que no vayas dando tumbos
-you better not [G]fight, | ni te metas en peleas,
-or the [C]sheriff will arrest you | o te detendrá el sheriff
-and he’ll carry you [G]down, | y te llevará con él,
-and you can [D]bet your bottom dollar | y puedes apostar lo que quieras
-you’re Sugar Land [G]bound. | a que acabas en la cárcel de Sugar Land.
-= Estribillo
-`,
-  },
-  {
-    id: 'red-river-valley', video: 'TM54-ZRd-9k', group: 2, title: 'Red River Valley', by: 'Tradicional. También la grabó Woody Guthrie', look: 'red rays',
-    tip: 'Una de vaqueros, tranquila, para tocar junto al fuego.',
-    text: `
-# Estrofa 1
-From this [G]valley they say you are going, | Dicen que te marchas de este valle.
-we will miss your bright eyes and sweet [D]smile, | Echaremos de menos tus ojos brillantes y tu dulce sonrisa,
-for they [G]say you are taking the [C]sunshine | porque dicen que te llevas el sol
-that has [D]brightened our pathway a[G]while. | que alumbró un tiempo nuestro camino.
-# Estribillo
-Come and [G]sit by my side if you love me, | Ven y siéntate a mi lado si me quieres,
-do not hasten to bid me a[D]dieu, | no tengas prisa por decirme adiós.
-but re[G]member the Red River [C]Valley | Recuerda siempre el valle del río Rojo
-and the [D]cowboy who loved you so [G]true. | y al vaquero que tanto te quiso.
-# Estrofa 2
-Won’t you [G]think of the valley you’re leaving? | ¿No piensas en el valle que dejas?
-Oh, how lonely, how sad it will [D]be. | Ay, qué solo y qué triste se quedará.
-Oh, [G]think of the fond heart you’re [C]breaking | Piensa en el corazón que estás rompiendo
-and the [D]grief you are causing to [G]me. | y en la pena que me das.
-= Estribillo
-# Estrofa 3
-I have [G]promised you, darling, that never | Te he prometido, cariño, que nunca
-will a word from my lips cause you [D]pain, | te hará daño una palabra mía,
-and my [G]life, it will be yours for[C]ever | y mi vida será tuya para siempre
-if you [D]only will love me a[G]gain. | si me vuelves a querer.
-= Estribillo
-`,
-  },
-  {
-    id: 'amazing-grace', video: 'JLCBdce1KB8', group: 2, title: 'Amazing Grace', by: 'Tradicional, con letra de John Newton. También la grabó Johnny Cash', look: 'honey dots',
-    tip: 'Tres tiempos por compás, sin prisa.',
-    text: `
-# Estrofa 1
-A[G]mazing grace, how [C]sweet the [G]sound | Gracia asombrosa, qué dulce sonido
-that saved a wretch like [D]me. | el que salvó a un desdichado como yo.
-I [G]once was lost, but [C]now am [G]found, | Estuve perdido, pero me han encontrado;
-was [Em]blind, but [D]now I [G]see. | estaba ciego, pero ahora veo.
-# Estrofa 2
-’Twas [G]grace that taught my [C]heart to [G]fear, | Fue la gracia la que enseñó a mi corazón a temer
-and grace my fears re[D]lieved. | y la que alivió mis temores.
-How [G]precious did that [C]grace ap[G]pear | Qué valiosa me pareció esa gracia
-the [Em]hour I [D]first be[G]lieved. | en el momento en que creí.
-# Estrofa 3
-Through [G]many dangers, [C]toils and [G]snares | Muchos peligros, fatigas y trampas
-I have already [D]come. | he superado ya.
-’Tis [G]grace hath brought me [C]safe thus [G]far, | La gracia me ha traído a salvo hasta aquí
-and [Em]grace will [D]lead me [G]home. | y la gracia me llevará a casa.
-# Estrofa 4
-When [G]we’ve been there ten [C]thousand [G]years, | Cuando llevemos allí diez mil años,
-bright shining as the [D]sun, | brillando como el sol,
-we’ve [G]no less days to [C]sing God’s [G]praise | nos quedarán los mismos días para cantar a Dios
-than [Em]when we [D]first be[G]gun. | que cuando empezamos.
-`,
+    id: 'learning-to-fly', video: 's5BJXwNeKsQ', level: 5, title: 'Learning to Fly', by: 'Tom Petty and the Heartbreakers', look: 'green stripes',
+    sheet: 'https://tabs.ultimate-guitar.com/tab/tom-petty-and-the-heartbreakers/learning-to-fly-chords-153377',
+    tip: 'Una sola rueda con el {F} al principio. Al acabar esta canción, el {F} ya no te dará miedo.',
+    about: 'Está aprendiendo a volar, pero no tiene alas. Y lo más difícil, dice, es bajar.',
+    sections: [['Intro', 'F C Am G F C Am G'], ['Estrofa 1', 'F C Am G F C Am G F C Am G F C Am G'], ['Estrofa 2', 'F C Am G F C Am G F C Am G F C Am G'], ['Estribillo', 'F C Am G F C Am G F C Am G F C Am G'], ['Estrofa 3', 'F C Am G F C Am G F C Am G F C Am G'], ['Estribillo'], ['Solo', 'F C Am G F C Am G F C Am G F C Am G'], ['Estrofa 4', 'F C Am G F C Am G F C Am G F C Am G'], ['Estrofa 5', 'F C Am G F C Am G F C Am G F C Am G'], ['Estribillo'], ['Final', 'F C Am G F C Am G']],
   },
   {
     // Shown as a mystery sleeve until he finishes any song. The words are the family's; the chords were worked out from a home recording.
-    id: 'el-campeon', secret: true, group: 3, title: 'Chico es un campeón', by: `La cantaba ${NAME}`, look: 'ink waves',
+    id: 'el-campeon', secret: true, level: 6, title: 'Chico es un campeón', by: `La cantaba ${NAME}`, look: 'red waves',
     tip: 'Los acordes están sacados de oído. El que se la sabe de verdad eres tú.',
     lines: ['[Am]Chico es un [E]campeón,', 'un [C]día un tigre ma[Am]tó.', 'Y [C]todo el mundo [E]dice:', '[Am]chico es un [E]campeón,', 'un [Am]día un [E]tigre ma[Am]tó.'],
   },

@@ -1,4 +1,4 @@
-// Todo lo personal está aquí: su nombre, el mensaje de cumpleaños y las bromas de casa.
+// Todo lo personal está aquí: su nombre, el mensaje del regalo, la historia del camino y las bromas de casa.
 // Ojo: este archivo es público, como el resto de la web.
 export const NAME = 'Paco';
 
@@ -19,8 +19,42 @@ export const SURPRISES = {
   'jesse-james': 'Con Jesse James suelto, habrá que reforzar el fuerte.',
   'red-river-valley': 'Cae la noche en el fuerte. Hoy, indios y vaqueros hacen las paces.',
   shenandoah: 'Un camino largo y un río que cruzar. Frodo pone el anillo y tú, la guitarra.',
+  'ring-of-fire': 'Un anillo y mucho fuego. Frodo pide que esta la toques bajito.',
+  'bad-moon-rising': 'Mala luna sobre el fuerte. Esta noche, los vaqueros duermen con un ojo abierto.',
+  'knockin-on-heavens-door': 'Alguien llama a la puerta del fuerte. Tranquilo, son los primos.',
+  'learning-to-fly': 'Llegan las águilas. Frodo pregunta por qué no vinieron antes.',
   'el-campeon': 'Y todo el mundo dice: ¡Paco es un campeón!',
 };
+
+// La historia del camino, una parada por etapa de songs.js. En cada una hay una frase
+// según lleve 0, 1 o 2 canciones tocadas enteras; con la tercera llega a la siguiente.
+export const STORY = [
+  { place: 'El fuerte', steps: [
+    'Polvo en el horizonte: los indios vienen hacia el fuerte. Los vaqueros van a tener que afinar sus herramientas musicales.',
+    'Los indios ya se ven desde la torre. En todo el fuerte hay una sola guitarra, y la tienes tú.',
+    'Ya casi están en la puerta. Una canción más y el fuerte aguanta.'] },
+  { place: 'La hoguera', steps: [
+    'El fuerte ha aguantado. Los indios acampan enfrente, encienden una hoguera y piden otra canción.',
+    'Los tambores te siguen el ritmo y a los vaqueros se les van las botas.',
+    'Indios y vaqueros ya cenan del mismo puchero. Falta una canción para firmar la paz.'] },
+  { place: 'La Comarca', steps: [
+    'Hay paz en el fuerte. Y llega un recado: Frodo tiene un anillo, un viaje muy largo y nadie que le toque la guitarra.',
+    'Los primos ya han hecho las mochilas. Frodo pregunta si cabe también la guitarra.',
+    'Salís de la Comarca cantando. Detrás se oyen caballos, y esta vez no son los indios.'] },
+  { place: 'Las minas', steps: [
+    'Entráis en las minas de Moria. Aquí abajo todo suena más triste: justo lo que piden los acordes menores.',
+    'Algo se mueve en la oscuridad. Frodo jura que era el eco de tu guitarra.',
+    'Ya se ve luz al fondo. Una canción más y estáis fuera.'] },
+  { place: 'Mordor', steps: [
+    'Fuera de las minas espera Mordor. Toca mover deprisa los pies y los dedos.',
+    'El ojo de Sauron mira hacia aquí. Cambia de acorde antes de que se dé cuenta.',
+    'Frodo está al borde del volcán y no se decide a soltar el anillo. Tócale algo que lo anime.'] },
+  { place: 'La selva', steps: [
+    'Adiós al anillo. Frodo se ha echado la siesta, pero en la selva espera el tigre, y su rugido es el acorde de {F}.',
+    'El tigre ha levantado una oreja. Tu {F} le empieza a gustar.',
+    'Tienes al tigre a un paso. Una canción más y todo el mundo dirá lo de siempre.'] },
+];
+export const THE_END = `El tigre se ha dormido con tu guitarra. Los indios, los vaqueros, Frodo y todo el mundo dice: ¡${NAME} es un campeón!`;
 
 const last = {};
 export function line(kind, words = {}) {
