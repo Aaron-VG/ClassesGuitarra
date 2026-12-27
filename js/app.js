@@ -2,6 +2,7 @@ import { CHORDS, OPEN, chordName, noteName, notesOf, shift } from './music.js';
 import { wrongNote } from './detect.js';
 import { Listener } from './listen.js';
 import { GROUPS, SONGS, chordsOf, rowsOf } from './songs.js';
+import { MESSAGE, NAME, line } from './personal.js';
 import { dayKey, progress, save } from './store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -98,8 +99,8 @@ const present = {
     if (open) { progress.opened = true; save(); }
     document.body.classList.toggle('wrapped', !open);
     $('guitar').classList.toggle('open', open);
-    $('p-title').textContent = open ? 'Per molts anys!' : 'Strum any chord to open your present';
-    $('p-text').textContent = open ? `That ${cn(id)} opened it. (Sample text: this is where your birthday message to him goes.)` : 'Turn on the microphone, pick up your guitar and play. The bow is listening.';
+    $('p-title').textContent = open ? `Per molts anys, ${NAME}!` : `${NAME}, strum any chord to open your present`;
+    $('p-text').textContent = open ? `That ${cn(id)} opened it. ${MESSAGE}` : 'Turn on the microphone, pick up your guitar and play. The bow is listening.';
     $('p-demo').hidden = open; $('p-wrap').hidden = $('p-go').hidden = !open;
   },
 };
@@ -128,7 +129,7 @@ const songbook = {
     if (this.song) this.drawSong(); else this.drawList();
   },
   drawList() {
-    $('b-list').innerHTML = `<h1>What shall we play?</h1>${GROUPS.map((g, i) => `<div><h2>${g}</h2><div class="sleeves">${SONGS.filter((s) => s.group === i).map((s) => {
+    $('b-list').innerHTML = `<h1>What shall we play, ${NAME}?</h1>${GROUPS.map((g, i) => `<div><h2>${g}</h2><div class="sleeves">${SONGS.filter((s) => s.group === i).map((s) => {
       const n = progress.songs[s.id] || 0;
       return `<a href="#song-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span><span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${n ? `Played ${n === 1 ? 'once' : `${n} times`}` : 'Not played yet'}</span></a>`;
     }).join('')}</div></div>`).join('')}`;
@@ -144,9 +145,9 @@ const songbook = {
     if (r768()) $('b-lyrics').querySelector('.now')?.scrollIntoView({ block: 'center' });
     $('b-now').innerHTML = cur
       ? `${chordBox(cur.chord)}<div><strong>${cn(cur.chord)}</strong>${next ? `then ${cn(next.chord)}` : 'last one'}</div>`
-      : '<strong style="grid-column:1/-1">Bravo!</strong>';
+      : `<strong style="grid-column:1/-1">Bravo, ${NAME}!</strong>`;
     const w = this.worst;
-    $('b-say').textContent = cur ? this.say : `You reached the end of ${song.title}.${w ? ` The slowest change was ${cn(w.from)} to ${cn(w.to)}, ${(w.ms / 1000).toFixed(1)} seconds.` : ''}`;
+    $('b-say').textContent = cur ? this.say : `${this.ending}${w ? ` The slowest change was ${cn(w.from)} to ${cn(w.to)}, ${(w.ms / 1000).toFixed(1)} seconds.` : ''}`;
     $('b-demo').hidden = !cur && !w;
     $('b-demo').textContent = cur ? 'Play this one for me' : 'Practise that change';
     $('b-demo').classList.toggle('main', this.misses < 3);
@@ -165,13 +166,14 @@ const songbook = {
       const now = performance.now(), prev = this.order[this.pos - 1];
       if (prev && prev.chord !== cur.chord && !this.demo && this.last) this.times.push({ from: prev.chord, to: cur.chord, ms: now - this.last });
       this.last = this.demo ? 0 : now; this.pos++; this.misses = 0;
-      this.say = `Yes, ${cn(cur.chord)}.`;
+      this.say = line('right', { chord: cn(cur.chord) });
       if (this.pos === this.order.length) this.finish();
     } else { this.misses++; this.say = complain(ev, cur.chord); }
     this.demo = false;
     this.draw();
   },
   finish() {
+    this.ending = line('finish', { song: this.song.title });
     this.worst = this.times.length ? this.times.reduce((a, b) => (b.ms > a.ms ? b : a)) : null;
     if (this.worst) progress.slow = [this.worst.from, this.worst.to];
     if (!this.helped) progress.songs[this.song.id] = (progress.songs[this.song.id] || 0) + 1;
@@ -227,7 +229,7 @@ const workshop = {
     const skip = w && w.string >= 0 && frets[w.string] < 0;
     const ok = ev.id === this.id && (!w || skip || w.string < 0); // never criticise without knowing which finger
     this.marks = frets.map((f, s) => (ok && f >= 0 ? 'ok' : w?.string === s && !skip ? 'bad' : null));
-    if (ok) this.say = `Yes! That is ${cn(this.id)}.${skip ? ` Tip: leave out ${this.string(w.string)}.` : ''}`;
+    if (ok) this.say = `${line('clean', { chord: cn(this.id) })}${skip ? ` Tip: leave out ${this.string(w.string)}.` : ''}`;
     else if (w?.string >= 0 && !skip) {
       const f = frets[w.string];
       this.say = `Nearly ${cn(this.id)}. ${f === 0 ? `Something is pressing ${this.string(w.string)}; it should ring open.`
@@ -311,7 +313,7 @@ const week = this.week(), top = Math.max(20, ...week.map((d) => d[1]));
     this.stop();
 const best = Math.max(0, ...Object.values(progress.days)), key = dayKey();
     if (!this.demo && this.count) { progress.days[key] = Math.max(progress.days[key] || 0, this.count); save(); }
-    this.say = this.demo ? 'That was the demo. Your turn.' : `${this.count} clean change${this.count === 1 ? '' : 's'}. ${this.count > best ? 'Your best so far!' : `Your best is ${best}.`}`;
+    this.say = this.demo ? 'That was the demo. Your turn.' : `${this.count} clean change${this.count === 1 ? '' : 's'}. ${this.count > best ? line('record') : `Your best is ${best}.`}`;
     this.draw();
   },
   chord(ev) {

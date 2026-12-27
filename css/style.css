@@ -21,6 +21,7 @@ section{display:grid;align-content:center}
 
 header{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:8px max(16px,2vw);--fg:#fff;--bg:var(--ink)}
 .scroll{overflow-x:auto;display:flex;gap:4px;scrollbar-width:none}
+#brand{color:#fff;text-decoration:none;font:400 21px/1 Caprasimo,Georgia,serif;margin-right:auto}.wrapped #brand{visibility:hidden}
 nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:10px 12px;border-radius:99px}
 nav a[aria-current]{background:#fff;color:var(--ink)}
 .tools{display:flex;gap:8px}
@@ -74,7 +75,7 @@ main{isolation:isolate;overflow-x:clip}
 aside{position:sticky;top:20px;background:var(--red);color:#fff;border-radius:26px;padding:22px;display:grid;gap:14px;--fg:#fff;--bg:var(--red)}
 #b-now{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
 #b-now svg{width:min(150px,36vw)}
-#b-now strong{display:block;font:400 clamp(52px,7vw,76px)/1 Caprasimo,Georgia,serif}
+#b-now strong{display:block;font:400 clamp(44px,5.4vw,70px)/1 Caprasimo,Georgia,serif}
 .say{min-height:3em;font-weight:600;font-size:18px;line-height:1.4}
 
 #b-lyrics .chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:620px}

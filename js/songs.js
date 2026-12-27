@@ -2,6 +2,8 @@
 // `lines`: lyrics with [chord] where it changes. Only for traditional or public-domain songs.
 // `sections`: chords in playing order, no words. For songs under copyright.
 // `capo`: the fret that puts these shapes in the key of the record.
+import { NAME } from './personal.js';
+
 export const GROUPS = ['Springsteen', 'Old songs, two of them recorded by Springsteen'];
 export const SONGS = [
   {
@@ -25,9 +27,9 @@ export const SONGS = [
     sections: [['Verse', 'G Em G Em G Em G Em C Am C Am G Em G D'], ['Chorus', 'D C Am C Am G'], ['Bridge', 'Em G C D Em G C D']],
   },
   {
-    id: 'happy-birthday', group: 1, title: 'Happy Birthday', by: 'For today', look: 'blue rays',
+    id: 'happy-birthday', group: 1, title: 'Happy Birthday', by: `For ${NAME}`, look: 'blue rays',
     tip: 'Three beats to the bar, like a waltz.',
-    lines: ['Happy [G]birthday to [D]you,', 'happy [D]birthday to [G]you,', 'happy [G]birthday, dear [C]maestro,', 'happy [G]birthday [D]to [G]you!'],
+    lines: ['Happy [G]birthday to [D]you,', 'happy [D]birthday to [G]you,', `happy [G]birthday, dear [C]${NAME},`, 'happy [G]birthday [D]to [G]you!'],
   },
   {
     id: 'pay-me-my-money-down', group: 1, title: 'Pay Me My Money Down', by: 'Traditional. On Springsteen’s Seeger Sessions', look: 'honey stripes',
