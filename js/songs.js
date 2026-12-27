@@ -99,10 +99,10 @@ export const SONGS = [
     lines: ['A[G]mazing grace, how [C]sweet the [G]sound', 'that saved a wretch like [D]me.', 'I [G]once was lost, but [C]now am [G]found,', 'was [Em]blind, but [D]now I [G]see.'],
   },
   {
-    // Shown as a mystery sleeve until he finishes any song. The words are the family's; the chords are our own simple backing.
+    // Shown as a mystery sleeve until he finishes any song. The words are the family's; the chords were worked out from a home recording.
     id: 'el-campeon', secret: true, group: 3, title: 'Chico es un campeón', by: `La cantaba ${NAME}`, look: 'ink waves',
-    tip: 'La letra y los acordes van de memoria. El que se la sabe de verdad eres tú.',
-    lines: ['[G]Chico es un campe[D]ón,', 'un [D]día un tigre ma[G]tó.', 'Y [C]todo el mundo [G]dice:', '[G]chico es un campe[D]ón,', 'un [D]día un tigre ma[G]tó.'],
+    tip: 'Los acordes están sacados de oído. El que se la sabe de verdad eres tú.',
+    lines: ['[Am]Chico es un [E]campeón,', 'un [C]día un tigre ma[Am]tó.', 'Y [C]todo el mundo [E]dice:', '[Am]chico es un [E]campeón,', 'un [Am]día un [E]tigre ma[Am]tó.'],
   },
 ];
 
