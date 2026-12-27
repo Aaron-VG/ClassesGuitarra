@@ -3,7 +3,7 @@ import { wrongNote } from './detect.js';
 import { Listener } from './listen.js';
 import { GROUPS, SONGS, chordsOf, rowsOf } from './songs.js';
 import { MESSAGE, NAME, SURPRISES, line } from './personal.js';
-import { dayKey, progress, save } from './store.js';
+import { KNOWN, LEARNED, dayKey, pack, progress, restore, save } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const ear = new Listener();
@@ -11,6 +11,22 @@ let solfege = true, tab = 'present';
 const cn = (id) => chordName(id, solfege);
 const ordinal = ['sexta', 'quinta', 'cuarta', 'tercera', 'segunda', 'primera'];
 const wide = (s) => `la ${ordinal[s]} cuerda (${s === 0 ? 'la más gruesa' : s === 5 ? 'la más fina' : solfege ? noteName(OPEN[s], true).toLowerCase() : noteName(OPEN[s], false)})`;
+
+// A clean chord of his own goes into his progress; the demo guitar's do not
+function mark(id) {
+  if (ear.playing) return;
+  progress.chords[id] = (progress.chords[id] || 0) + 1;
+  progress.practice[dayKey()] = (progress.practice[dayKey()] || 0) + 1;
+  save();
+}
+const times = (n) => (n === 1 ? 'una vez' : `${n} veces`);
+const chordCount = (song) => rowsOf(song).flatMap((r) => r.cells ?? []).filter((c) => c.chord).length;
+function songStatus(song) {
+  const n = progress.songs[song.id] || 0, spot = progress.spots[song.id];
+  if (spot) return `Vas por el ${Math.max(1, Math.floor((spot[0] / chordCount(song)) * 100))} %`;
+  if (n >= LEARNED) return `Aprendida. Tocada ${times(n)}`;
+  return n ? `Tocada entera ${n} de ${LEARNED} veces` : 'Sin tocar todavía';
+}
 
 /* ---------- drawings ---------- */
 
@@ -116,7 +132,13 @@ const songbook = {
   open(id) {
     this.song = SONGS.find((s) => s.id === id) ?? null;
     this.capo = false;
-    if (this.song) this.restart();
+    if (!this.song) return;
+    this.restart();
+    const spot = progress.spots[id];
+    if (spot && spot[0] < this.order.length) {
+      [this.pos, this.helped] = spot;
+      this.say = `Seguimos donde lo dejaste. Toca ${cn(this.order[this.pos].chord)}.`;
+    }
   },
   restart() {
     this.pos = 0; this.times = []; this.last = 0; this.misses = 0; this.helped = false; this.worst = null;
@@ -132,8 +154,7 @@ const songbook = {
   drawList() {
     $('b-list').innerHTML = `<h1>¿Qué tocamos hoy, ${NAME}?</h1>${GROUPS.map((g, i) => `<div><h2>${g}</h2><div class="sleeves">${SONGS.filter((s) => s.group === i).map((s) => {
       if (s.secret && !progress.secret) return `<div><span class="sleeve ${s.look}"><b>¿?</b></span><span>Termina una canción cualquiera y se abrirá.</span></div>`;
-      const n = progress.songs[s.id] || 0;
-      return `<a href="#cancion-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span><span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${n ? `Tocada ${n === 1 ? 'una vez' : `${n} veces`}` : 'Sin tocar todavía'}</span></a>`;
+      return `<a href="#cancion-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span><span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${songStatus(s)}</span></a>`;
     }).join('')}</div></div>`).join('')}`;
   },
   drawSong() {
@@ -178,7 +199,9 @@ const songbook = {
       if (prev && prev.chord !== cur.chord && !this.demo && this.last) this.times.push({ from: prev.chord, to: cur.chord, ms: now - this.last });
       this.last = this.demo ? 0 : now; this.pos++; this.misses = 0;
       this.say = line('right', { chord: cn(cur.chord) });
+      mark(cur.chord);
       if (this.pos === this.order.length) this.finish();
+      else if (!this.demo) { progress.spots[this.song.id] = [this.pos, this.helped]; save(); }
     } else { this.misses++; this.say = complain(ev, cur.chord) + (this.misses === 3 ? ` ${line('stuck')}` : ''); }
     this.demo = false;
     this.draw();
@@ -189,7 +212,11 @@ const songbook = {
     progress.secret = true;
     this.worst = this.times.length ? this.times.reduce((a, b) => (b.ms > a.ms ? b : a)) : null;
     if (this.worst) progress.slow = [this.worst.from, this.worst.to];
-    if (!this.helped) progress.songs[this.song.id] = (progress.songs[this.song.id] || 0) + 1;
+    delete progress.spots[this.song.id];
+    if (!this.helped) {
+      const n = progress.songs[this.song.id] = (progress.songs[this.song.id] || 0) + 1;
+      this.ending += n === LEARNED ? ' ¡Y con esta, canción aprendida!' : n < LEARNED ? ` La llevas tocada ${n} de ${LEARNED} veces para darla por aprendida.` : '';
+    } else this.ending += ' Para que cuente, tócala entera y sin escuchar los acordes.';
     save();
   },
   jump(k) {
@@ -201,7 +228,7 @@ const songbook = {
 };
 const r768 = () => innerWidth <= 760;
 $('b-lyrics').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) songbook.jump(+b.dataset.k); };
-$('b-again').onclick = () => songbook.restart();
+$('b-again').onclick = () => { delete progress.spots[songbook.song.id]; save(); songbook.restart(); };
 $('b-capo').onclick = () => { songbook.capo = !songbook.capo; songbook.say = songbook.capo ? `Pon la cejilla en el traste ${songbook.song.capo}. Los dedos van igual y ahora suena en el tono del disco. Si tocas encima del disco, ponte auriculares.` : 'Sin cejilla. Los dedos van igual, pero suena un poco más grave que el disco.'; songbook.draw(); };
 $('b-es').onclick = () => { progress.es = !progress.es; save(); songbook.draw(); };
 $('b-fix').onclick = () => { workshop.back = songbook.song; workshop.load(songbook.order[songbook.pos].chord); location.hash = 'acordes'; };
@@ -249,6 +276,7 @@ const workshop = {
     const skip = w && w.string >= 0 && frets[w.string] < 0;
     const ok = ev.id === this.id && (!w || skip || w.string < 0); // never criticise without knowing which finger
     this.marks = frets.map((f, s) => (ok && f >= 0 ? 'ok' : w?.string === s && !skip ? 'bad' : null));
+    if (ok) mark(this.id);
     if (ok) this.say = `${line('clean', { chord: cn(this.id) })}${skip ? ` Un truco: no toques ${this.string(w.string)}.` : ''}`;
     else if (w?.string >= 0 && !skip) {
       const f = frets[w.string];
@@ -339,7 +367,7 @@ const best = Math.max(0, ...Object.values(progress.days)), key = dayKey();
   chord(ev) {
     if (!this.running || this.panel !== 'change') return;
     const want = this.pair[this.count % 2];
-    if (ev.id === want) { this.count++; this.say = `Ahora, ${cn(this.pair[this.count % 2])}.`; } else this.say = complain(ev, want);
+    if (ev.id === want) { this.count++; mark(want); this.say = `Ahora, ${cn(this.pair[this.count % 2])}.`; } else this.say = complain(ev, want);
     this.draw();
   },
   pitch(p) {
@@ -365,11 +393,51 @@ $('d-panel').onclick = (e) => {
   else if (b.id === 'c-demo') daily.start(true);
 };
 
+/* ---------- 5. how far he has come ---------- */
+
+const journey = {
+  mode: 'chord',
+  draw() {
+    const songs = SONGS.filter((s) => !s.secret || progress.secret), n = (s) => progress.songs[s.id] || 0;
+    const learned = songs.filter((s) => n(s) >= LEARNED), going = songs.filter((s) => n(s) < LEARNED && (n(s) || progress.spots[s.id])), rest = songs.filter((s) => !learned.includes(s) && !going.includes(s));
+    const ids = Object.keys(CHORDS), known = ids.filter((c) => progress.chords[c] >= KNOWN), days = new Set([...Object.keys(progress.practice), ...Object.keys(progress.days)]).size;
+    const sum = (k, one, many) => `<div><strong>${k}</strong>${k === 1 ? one : many}</div>`;
+    $('j-title').textContent = learned.length || going.length || days ? `Así vas, ${NAME}` : `Aquí verás cómo avanzas, ${NAME}`;
+    $('j-sums').innerHTML = sum(learned.length, 'canción aprendida', 'canciones aprendidas') + sum(known.length, 'acorde dominado', 'acordes dominados') + sum(days, 'día con la guitarra', 'días con la guitarra');
+    const group = (title, list) => (list.length ? `<h2>${title}</h2><ul>${list.map((s) => `<li><a href="#cancion-${s.id}"><b>${s.title}</b><span>${songStatus(s)}</span><i class="steps">${Array.from({ length: LEARNED }, (_, i) => `<i class="${i < n(s) ? 'on' : ''}"></i>`).join('')}</i></a></li>`).join('')}</ul>` : '');
+    $('j-songs').innerHTML = group('En marcha', going) + group('Aprendidas', learned)
+      + (rest.length ? `<h2>Por empezar</h2><p class="rest">${rest.map((s) => `<a href="#cancion-${s.id}">${s.title}</a>`).join('')}</p>` : '')
+      + `<p class="note">Una canción está aprendida cuando la has tocado entera ${LEARNED} veces sin escuchar los acordes.</p>`;
+    $('j-chords').innerHTML = `<h2>Tus acordes</h2><ul>${ids.map((c) => { const k = progress.chords[c] || 0; return `<li><button data-c="${c}"><b>${cn(c)}</b><span>${k >= KNOWN ? 'Dominado' : k ? `${k} de ${KNOWN}` : 'Sin estrenar'}</span><i class="bar"><i style="width:${Math.min(100, (k / KNOWN) * 100)}%"></i></i></button></li>`; }).join('')}</ul>${progress.slow ? `<p class="note">El cambio que más te cuesta: de ${cn(progress.slow[0])} a ${cn(progress.slow[1])}. <a href="#cada-dia" id="j-slow">Practicarlo</a></p>` : ''}`;
+    $('j-say').textContent = this.say ?? ''; this.say = null;
+    $('j-link').hidden = true;
+  },
+};
+$('j-chords').onclick = (e) => {
+  const b = e.target.closest('[data-c]');
+  if (b) { workshop.load(b.dataset.c); location.hash = 'acordes'; }
+  if (e.target.id === 'j-slow') { daily.stop(); daily.panel = 'change'; daily.use(progress.slow); }
+};
+$('j-copy').onclick = async () => {
+  const link = `${location.origin}${location.pathname}#copia=${pack()}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    $('j-say').textContent = 'Copiado. Guárdalo en tus notas o envíatelo. Al abrirlo, recuperas todo esto.';
+  } catch {
+    $('j-say').textContent = 'Copia este enlace y guárdalo:';
+    $('j-link').hidden = false; $('j-link').value = link; $('j-link').select();
+  }
+};
+
 /* ---------- shell ---------- */
 
-const screens = { present, songbook, workshop, daily };
-const ROUTES = { regalo: 'present', canciones: 'songbook', acordes: 'workshop', 'cada-dia': 'daily' };
+const screens = { present, songbook, workshop, daily, journey };
+const ROUTES = { regalo: 'present', canciones: 'songbook', acordes: 'workshop', 'cada-dia': 'daily', progreso: 'journey' };
 function go() {
+  if (location.hash.startsWith('#copia=')) {
+    journey.say = restore(location.hash.slice(7)) ? 'Progreso recuperado. Aquí lo tienes todo.' : 'Este enlace está incompleto. Cópialo entero y prueba otra vez.';
+    history.replaceState(null, '', '#progreso'); // so that reloading does not bring the copy back again
+  }
   const hash = location.hash.slice(1), song = SONGS.find((s) => '#cancion-' + s.id === location.hash);
   const next = song ? 'songbook' : ROUTES[hash] ?? (progress.opened ? 'songbook' : 'present');
   if (next !== tab) screens[tab].hide?.();

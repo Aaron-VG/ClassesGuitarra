@@ -13,7 +13,7 @@
 <header>
   <a id="brand" href="#canciones">El curso de guitarra de Paco</a>
   <nav class="scroll" aria-label="Principal">
-    <a href="#canciones" data-tab="songbook">Canciones</a><a href="#acordes" data-tab="workshop">Acordes</a><a href="#cada-dia" data-tab="daily">Diez minutos al día</a>
+    <a href="#canciones" data-tab="songbook">Canciones</a><a href="#acordes" data-tab="workshop">Acordes</a><a href="#cada-dia" data-tab="daily">Cada día</a><a href="#progreso" data-tab="journey">Progreso</a>
   </nav>
   <div class="tools">
     <button id="names" aria-pressed="false" title="Cambiar el nombre de los acordes">Do Re Mi</button>
@@ -81,6 +81,21 @@
       <div id="d-week"></div>
     </div>
     <div id="d-panel"></div>
+  </div>
+</section>
+
+<section id="s-journey" hidden>
+  <div class="wrap">
+    <h1 id="j-title"></h1>
+    <div id="j-sums"></div>
+    <div class="cols"><div id="j-songs"></div><div id="j-chords"></div></div>
+    <div id="j-keep">
+      <h2>Guardar una copia</h2>
+      <p>Tu progreso se guarda solo en este navegador. Con este enlace puedes recuperarlo o seguir en otro dispositivo.</p>
+      <div class="row"><button class="main" id="j-copy">Copiar mi enlace</button></div>
+      <p class="say" id="j-say" role="status"></p>
+      <input id="j-link" aria-label="Enlace con tu progreso" readonly hidden>
+    </div>
   </div>
 </section>
 </main>

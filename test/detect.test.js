@@ -4,6 +4,7 @@ import { CHORDS, OPEN, notesOf, shift, strum } from '../js/music.js';
 import { chroma, nameChord, pitch, wrongNote } from '../js/detect.js';
 import { SONGS, chordsOf, rowsOf } from '../js/songs.js';
 import { SURPRISES } from '../js/personal.js';
+import { clean, merge, pack, unpack } from '../js/store.js';
 
 const SR = 48000;
 function seeded(s) { return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -101,4 +102,22 @@ test('every song has its own id and every hidden joke belongs to a song', () => 
   const ids = SONGS.map((s) => s.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const id of Object.keys(SURPRISES)) assert.ok(ids.includes(id), id);
+});
+
+test('progress survives a trip through a link and merging never loses anything', () => {
+  const a = clean({ opened: true, songs: { 'the-river': 2 }, chords: { Am: 30 }, spots: { 'jesse-james': [12, false] }, days: { '2026-12-27': 18 }, slow: ['Am', 'F'] });
+  const b = clean({ secret: true, songs: { 'the-river': 1, 'rising-sun': 3 }, chords: { Am: 5, F: 2 }, spots: { 'jesse-james': [4, true] } });
+  assert.deepEqual(unpack(pack(a)), a);
+  const m = merge(a, b);
+  assert.deepEqual(m.songs, { 'the-river': 2, 'rising-sun': 3 });
+  assert.deepEqual(m.chords, { Am: 30, F: 2 });
+  assert.deepEqual(m.spots, { 'jesse-james': [12, false] });
+  assert.ok(m.opened && m.secret);
+  assert.deepEqual(merge(m, b), m);
+});
+
+test('a broken or tampered link cannot put anything strange in his progress', () => {
+  assert.equal(unpack('not a copy'), null);
+  const bad = clean({ songs: { '<img>': 3, 'the-river': '<b>', 'rising-sun': -1 }, chords: { constructor: 9, Am: 1.5 }, spots: { 'the-river': ['x'] }, slow: ['Am', '<i>'], days: { nope: 3 } });
+  assert.deepEqual(bad, clean({}));
 });

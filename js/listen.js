@@ -59,6 +59,8 @@ export class Listener extends EventTarget {
     src.start();
   }
 
+  get playing() { return performance.now() < this.#demoUntil; } // the demo guitar, not him
+
   hush() { this.#sources.forEach((s) => s.stop()); this.#heard = true; }
 
   #emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
