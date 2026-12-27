@@ -3,8 +3,8 @@
 A website that teaches guitar and listens through the microphone, made as a birthday present. Plain HTML, CSS and JavaScript, no build step.
 
 - The present: wrapped until it hears a chord. Then the songbook, the chord workshop and ten minutes a day
-- `js/personal.js`: his name, the birthday message and the inside jokes
-- `js/songs.js`: the songs. Add one by copying an entry; it can use any chord listed in `js/music.js`
+- `js/personal.js`: his name, the birthday message, the inside jokes and the surprise at the end of certain songs
+- `js/songs.js`: the songs. Add one by copying an entry; it can use any chord listed in `js/music.js`. One song stays secret until he finishes another
 - `js/detect.js`: recognises chords, single notes and lifted fingers
 - `js/listen.js`: microphone and demo guitar
 - `js/store.js`: progress, kept only in his browser

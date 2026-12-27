@@ -2,7 +2,7 @@ import { CHORDS, OPEN, chordName, noteName, notesOf, shift } from './music.js';
 import { wrongNote } from './detect.js';
 import { Listener } from './listen.js';
 import { GROUPS, SONGS, chordsOf, rowsOf } from './songs.js';
-import { MESSAGE, NAME, line } from './personal.js';
+import { MESSAGE, NAME, SURPRISES, line } from './personal.js';
 import { dayKey, progress, save } from './store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -131,6 +131,7 @@ const songbook = {
   },
   drawList() {
     $('b-list').innerHTML = `<h1>¿Qué tocamos hoy, ${NAME}?</h1>${GROUPS.map((g, i) => `<div><h2>${g}</h2><div class="sleeves">${SONGS.filter((s) => s.group === i).map((s) => {
+      if (s.secret && !progress.secret) return `<div><span class="sleeve ${s.look}"><b>¿?</b></span><span>Termina una canción cualquiera y se abrirá.</span></div>`;
       const n = progress.songs[s.id] || 0;
       return `<a href="#cancion-${s.id}"><span class="sleeve ${s.look}"><b>${s.title}</b></span><span class="chords">${chordsOf(s).map(cn).join(', ')}</span><span>${n ? `Tocada ${n === 1 ? 'una vez' : `${n} veces`}` : 'Sin tocar todavía'}</span></a>`;
     }).join('')}</div></div>`).join('')}`;
@@ -152,7 +153,7 @@ const songbook = {
     if (r768()) $('b-lyrics').querySelector('.now')?.scrollIntoView({ block: 'center' });
     $('b-now').innerHTML = cur
       ? `${chordBox(cur.chord)}<div><strong>${cn(cur.chord)}</strong>${next ? `y luego ${cn(next.chord)}` : 'el último'}</div>`
-      : `<strong style="grid-column:1/-1">Bravo, ${NAME}!</strong>`;
+      : `<strong style="grid-column:1/-1">¡Bravo, ${NAME}!</strong>`;
     const w = this.worst;
     $('b-say').textContent = cur ? this.say : `${this.ending}${w ? ` El cambio más lento ha sido de ${cn(w.from)} a ${cn(w.to)}: ${(w.ms / 1000).toFixed(1).replace('.', ',')} segundos.` : ''}`;
     $('b-demo').hidden = !cur && !w;
@@ -175,12 +176,14 @@ const songbook = {
       this.last = this.demo ? 0 : now; this.pos++; this.misses = 0;
       this.say = line('right', { chord: cn(cur.chord) });
       if (this.pos === this.order.length) this.finish();
-    } else { this.misses++; this.say = complain(ev, cur.chord); }
+    } else { this.misses++; this.say = complain(ev, cur.chord) + (this.misses === 3 ? ` ${line('stuck')}` : ''); }
     this.demo = false;
     this.draw();
   },
   finish() {
-    this.ending = line('finish', { song: this.song.title });
+    this.ending = SURPRISES[this.song.id] ?? line('finish', { song: this.song.title });
+    if (!progress.secret && !this.song.secret) this.ending += ' Y se ha abierto la canción secreta: está al final de la lista.';
+    progress.secret = true;
     this.worst = this.times.length ? this.times.reduce((a, b) => (b.ms > a.ms ? b : a)) : null;
     if (this.worst) progress.slow = [this.worst.from, this.worst.to];
     if (!this.helped) progress.songs[this.song.id] = (progress.songs[this.song.id] || 0) + 1;

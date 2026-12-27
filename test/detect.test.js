@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { CHORDS, OPEN, notesOf, shift, strum } from '../js/music.js';
 import { chroma, nameChord, pitch, wrongNote } from '../js/detect.js';
 import { SONGS, chordsOf } from '../js/songs.js';
+import { SURPRISES } from '../js/personal.js';
 
 const SR = 48000;
 function seeded(s) { return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -94,4 +95,10 @@ test('hears the right shapes when the capo is on', () => {
 
 test('every translation matches its song line by line', () => {
   for (const s of SONGS.filter((x) => x.es)) assert.equal(s.es.length, s.lines.length, s.title);
+});
+
+test('every song has its own id and every hidden joke belongs to a song', () => {
+  const ids = SONGS.map((s) => s.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of Object.keys(SURPRISES)) assert.ok(ids.includes(id), id);
 });

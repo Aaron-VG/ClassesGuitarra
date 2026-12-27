@@ -10,7 +10,16 @@ export const LINES = {
   right: ['Eso es, {chord}.', 'Muy bien, Paco. {chord}.', '{chord}, limpio y claro.', 'Así se hace, Paco.'],
   clean: ['¡Sí! Eso es {chord}.', '¡Muy bien, Paco! Eso es {chord}.'],
   finish: ['Has llegado al final de {song}.', 'Esto ha sido {song}, tocada por Paco.'],
-  record: ['¡Tu mejor marca, Paco!'],
+  record: ['¡Tu mejor marca, Paco!', '¡Tu mejor marca! Y todo el mundo dice: Paco es un campeón.'],
+  stuck: ['Tranquilo: Frodo tampoco llegó a Mordor en un día.'], // al tercer fallo seguido
+};
+
+// Bromas escondidas: salen al terminar una canción concreta (el nombre es su `id` en songs.js)
+export const SURPRISES = {
+  'jesse-james': 'Con Jesse James suelto, habrá que reforzar el fuerte.',
+  'red-river-valley': 'Cae la noche en el fuerte. Hoy, indios y vaqueros hacen las paces.',
+  shenandoah: 'Un camino largo y un río que cruzar. Frodo pone el anillo y tú, la guitarra.',
+  'el-campeon': 'Y todo el mundo dice: ¡Paco es un campeón!',
 };
 
 const last = {};
